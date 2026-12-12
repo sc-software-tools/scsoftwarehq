@@ -16,10 +16,16 @@ a{color:var(--accent)}a:focus-visible{outline:3px solid var(--focus);outline-off
 .card:hover .go{text-decoration:underline}.card:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .card h2 a:focus-visible{outline:none}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
-.cursor-glow{position:fixed;left:0;top:0;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .4s;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent) 0%,transparent 65%);will-change:transform}
-.cursor-glow.on{opacity:1}
+/* Background: a soft aurora in the app colours that shifts very slowly, plus the anti-gravity field above it. */
+body{position:relative;overflow-x:hidden}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora span{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.28;animation:drift 70s ease-in-out infinite alternate}
+.aurora span:nth-child(1){background:#0ea5e9;left:-15vmax;top:-20vmax}
+.aurora span:nth-child(2){background:#8b5cf6;right:-20vmax;top:10vmax;animation-duration:90s;animation-delay:-20s}
+.aurora span:nth-child(3){background:#f59e0b;left:20vmax;bottom:-30vmax;opacity:.18;animation-duration:110s;animation-delay:-45s}
+@media (prefers-color-scheme:dark){.aurora span{opacity:.22}.aurora span:nth-child(3){opacity:.14}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.12)}100%{transform:translate(-6vmax,10vmax) scale(.95)}}
+.field{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
 .top,main,.foot{position:relative;z-index:1}
-.card{overflow:hidden;isolation:isolate}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
-.card:hover::before{opacity:1}
-@media (prefers-reduced-motion:reduce),(pointer:coarse){.cursor-glow{display:none}}
+.card{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){.aurora span{animation:none}}

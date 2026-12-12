@@ -46,29 +46,43 @@
   <p>Contact: <a href="mailto:support@scsoftwarehq.com">support@scsoftwarehq.com</a> · Security: <a href="mailto:security@scsoftwarehq.com">security@scsoftwarehq.com</a> · <a href="https://docs.scsoftwarehq.com/privacy/">Privacy</a></p>
   <p>SC Software is a trading name of Martin Wright, United Kingdom.</p>
 </footer>
-<div class="cursor-glow" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<canvas class="field" aria-hidden="true"></canvas>
 <script>
+/* Anti-gravity field: small dashes in the four app colours drift slowly, scatter away from the pointer and ease back. */
 (function(){
-  var fine = window.matchMedia('(pointer: fine)').matches;
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!fine || still) return;
-  var glow = document.querySelector('.cursor-glow');
-  var x = innerWidth/2, y = innerHeight/2, gx = x, gy = y, shown = false;
-  addEventListener('pointermove', function(e){
-    x = e.clientX; y = e.clientY;
-    if (!shown){ gx = x; gy = y; glow.classList.add('on'); shown = true; }
-    document.querySelectorAll('.card').forEach(function(c){
-      var r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', (x - r.left) + 'px');
-      c.style.setProperty('--my', (y - r.top) + 'px');
-    });
-  }, {passive:true});
-  document.addEventListener('pointerleave', function(){ glow.classList.remove('on'); shown = false; });
-  (function tick(){
-    gx += (x - gx) * 0.12; gy += (y - gy) * 0.12;
-    glow.style.transform = 'translate(' + (gx - 300) + 'px,' + (gy - 300) + 'px)';
-    requestAnimationFrame(tick);
-  })();
+  var cv = document.querySelector('.field'), cx = cv.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer: fine)').matches;
+  var cols = ['#22c55e','#0ea5e9','#14b8a6','#2563eb','#8b5cf6','#d946ef','#f59e0b','#ea580c'];
+  var dpr = Math.min(devicePixelRatio || 1, 2), W, H, pts = [], mx = -9999, my = -9999, t = 0;
+  function build(){
+    W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    var n = Math.min(260, Math.round(W*H/7000)); pts = [];
+    for (var i=0;i<n;i++){ var hx=Math.random()*W, hy=Math.random()*H;
+      pts.push({hx:hx, hy:hy, x:hx, y:hy, vx:0, vy:0, c:cols[i%cols.length], ph:Math.random()*6.28, len:3+Math.random()*4, a:Math.random()*6.28}); }
+  }
+  function frame(){
+    t += 0.004; cx.clearRect(0,0,W,H);
+    var dark = matchMedia('(prefers-color-scheme: dark)').matches; cx.globalAlpha = dark ? 0.75 : 0.55; cx.lineCap = 'round'; cx.lineWidth = 2;
+    for (var i=0;i<pts.length;i++){ var p = pts[i];
+      var hx = p.hx + Math.sin(t + p.ph)*14, hy = p.hy + Math.cos(t*0.8 + p.ph)*14;      /* slow drift of the resting place */
+      var dx = p.x - mx, dy = p.y - my, d2 = dx*dx + dy*dy, R = 150;
+      if (d2 < R*R){ var d = Math.sqrt(d2) || 1, f = (1 - d/R) * 2.4; p.vx += dx/d*f; p.vy += dy/d*f; }   /* pushed away */
+      p.vx += (hx - p.x) * 0.012; p.vy += (hy - p.y) * 0.012;                              /* eased back home */
+      p.vx *= 0.88; p.vy *= 0.88; p.x += p.vx; p.y += p.vy;
+      var sp = Math.hypot(p.vx, p.vy); if (sp > 0.05) p.a += (Math.atan2(p.vy, p.vx) - p.a) * 0.15;
+      var L = p.len + Math.min(sp*2, 8), ca = Math.cos(p.a), sa = Math.sin(p.a);
+      cx.strokeStyle = p.c; cx.beginPath(); cx.moveTo(p.x - ca*L/2, p.y - sa*L/2); cx.lineTo(p.x + ca*L/2, p.y + sa*L/2); cx.stroke();
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  build(); addEventListener('resize', function(){ build(); if (still) frame(); });
+  if (fine && !still){
+    addEventListener('pointermove', function(e){ mx = e.clientX; my = e.clientY; }, {passive:true});
+    document.addEventListener('pointerleave', function(){ mx = my = -9999; });
+  }
+  frame();
 })();
 </script>
 </body>
