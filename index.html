@@ -46,5 +46,30 @@
   <p>Contact: <a href="mailto:support@scsoftwarehq.com">support@scsoftwarehq.com</a> · Security: <a href="mailto:security@scsoftwarehq.com">security@scsoftwarehq.com</a> · <a href="https://docs.scsoftwarehq.com/privacy/">Privacy</a></p>
   <p>SC Software is a trading name of Martin Wright, United Kingdom.</p>
 </footer>
+<div class="cursor-glow" aria-hidden="true"></div>
+<script>
+(function(){
+  var fine = window.matchMedia('(pointer: fine)').matches;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!fine || still) return;
+  var glow = document.querySelector('.cursor-glow');
+  var x = innerWidth/2, y = innerHeight/2, gx = x, gy = y, shown = false;
+  addEventListener('pointermove', function(e){
+    x = e.clientX; y = e.clientY;
+    if (!shown){ gx = x; gy = y; glow.classList.add('on'); shown = true; }
+    document.querySelectorAll('.card').forEach(function(c){
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (x - r.left) + 'px');
+      c.style.setProperty('--my', (y - r.top) + 'px');
+    });
+  }, {passive:true});
+  document.addEventListener('pointerleave', function(){ glow.classList.remove('on'); shown = false; });
+  (function tick(){
+    gx += (x - gx) * 0.12; gy += (y - gy) * 0.12;
+    glow.style.transform = 'translate(' + (gx - 300) + 'px,' + (gy - 300) + 'px)';
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
 </body>
 </html>
