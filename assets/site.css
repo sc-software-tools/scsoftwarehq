@@ -29,3 +29,22 @@ body{position:relative;overflow-x:hidden}
 .top,main,.foot{position:relative;z-index:1}
 .card{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){.aurora span{animation:none}}
+/* Phones and small tablets: bigger, bolder panels with a full-width button each, and finger-sized links. */
+.foot a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:640px){
+  .top{padding:44px 16px 4px}
+  h1{font-size:2.1rem}
+  .lead{font-size:1.05rem}
+  .cards{gap:14px;margin:22px 0 30px}
+  .card{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-items:center;padding:18px;border-radius:20px}
+  .card img{grid-row:1;width:64px;height:64px;border-radius:16px}
+  .card h2{margin:0;font-size:1.3rem}
+  .card p{grid-column:1/-1;margin-top:10px;font-size:1rem}
+  .go{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:14px;border-radius:14px;background:var(--accent);color:#fff;font-size:1rem}
+  .card:active{transform:scale(.98)}
+  .card:hover .go{text-decoration:none}
+  .foot{padding:20px 16px 32px}
+}
+@media (max-width:640px) and (prefers-color-scheme:dark){.go{color:#1d1230}}
+.foot-links{display:flex;flex-wrap:wrap;gap:4px 22px}
+@media (max-width:640px){.foot-links{gap:8px}.foot-links a{flex:1 1 auto;justify-content:center;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-decoration:none}}

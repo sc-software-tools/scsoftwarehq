@@ -46,7 +46,7 @@
   </ul>
 </main>
 <footer class="wrap foot">
-  <p>Contact: <a href="mailto:support@scsoftwarehq.com">support@scsoftwarehq.com</a> · Security: <a href="mailto:security@scsoftwarehq.com">security@scsoftwarehq.com</a> · <a href="https://docs.scsoftwarehq.com/privacy/">Privacy</a></p>
+  <p class="foot-links"><a href="mailto:support@scsoftwarehq.com">Email support</a><a href="mailto:security@scsoftwarehq.com">Report a security issue</a><a href="https://docs.scsoftwarehq.com/privacy/">Privacy</a></p>
   <p>SC Software is a trading name of Martin Wright, United Kingdom.</p>
 </footer>
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -55,7 +55,7 @@
 /* Anti-gravity field: small dashes in the four app colours drift slowly, scatter away from the pointer and ease back. */
 (function(){
   var cv = document.querySelector('.field'), cx = cv.getContext('2d');
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer: fine)').matches;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cols = ['#22c55e','#0ea5e9','#14b8a6','#2563eb','#8b5cf6','#d946ef','#f59e0b','#ea580c'];
   var dpr = Math.min(devicePixelRatio || 1, 2), W, H, pts = [], mx = -9999, my = -9999, t = 0;
   function build(){
@@ -81,9 +81,22 @@
     if (!still) requestAnimationFrame(frame);
   }
   build(); addEventListener('resize', function(){ build(); if (still) frame(); });
-  if (fine && !still){
-    addEventListener('pointermove', function(e){ mx = e.clientX; my = e.clientY; }, {passive:true});
-    document.addEventListener('pointerleave', function(){ mx = my = -9999; });
+  /* Mouse or finger: the dashes scatter around it. With no input for a few seconds, an invisible point drifts slowly
+     through the field so phones (and idle screens) still ripple. */
+  var last = -1e9;
+  function at(x, y){ mx = x; my = y; last = performance.now(); }
+  if (!still){
+    addEventListener('pointermove', function(e){ at(e.clientX, e.clientY); }, {passive:true});
+    addEventListener('pointerdown', function(e){ at(e.clientX, e.clientY); }, {passive:true});
+    addEventListener('touchmove', function(e){ var t = e.touches[0]; if (t) at(t.clientX, t.clientY); }, {passive:true});
+    document.addEventListener('pointerleave', function(){ last = -1e9; });
+    (function wander(){
+      if (performance.now() - last > 3000){
+        var k = performance.now() / 9000;
+        mx = W * (0.5 + 0.42 * Math.sin(k * 1.3)); my = H * (0.5 + 0.4 * Math.sin(k * 0.9 + 1.1));
+      }
+      requestAnimationFrame(wander);
+    })();
   }
   frame();
 })();
