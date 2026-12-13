@@ -465,3 +465,21 @@ h1, h2, h3, p, li, a, summary, td { overflow-wrap: break-word; }
 }
 
 @media (prefers-reduced-motion: reduce) { .hero::before, .p-hero::before, .page-hero::before { animation: none; } }
+/* Page-wide living light: a fixed layer behind the whole page, so the moving colour follows you as you scroll.
+   Each site sets its own three colours with --glow-a/b/c (RGB triples); the studio home page uses its own field instead. */
+body { --glow-a: 16, 185, 129; --glow-b: 59, 130, 246; --glow-c: 139, 92, 246; --glow-k: .17; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--glow-a), var(--glow-k)), transparent), radial-gradient(closest-side, rgba(var(--glow-b), var(--glow-k)), transparent), radial-gradient(closest-side, rgba(var(--glow-c), var(--glow-k)), transparent);
+  background-repeat: no-repeat; background-size: 70vmax 70vmax, 60vmax 60vmax, 65vmax 65vmax; background-position: -10% -10%, 110% 30%, 40% 110%;
+  animation: page-glow 44s ease-in-out infinite alternate; }
+@keyframes page-glow {
+  0%   { background-size: 70vmax 70vmax, 60vmax 60vmax, 65vmax 65vmax; background-position: -10% -10%, 110% 30%, 40% 110%; }
+  20%  { background-size: 95vmax 95vmax, 50vmax 50vmax, 80vmax 80vmax; background-position: 40% 20%, 90% 90%, 0% 60%; }
+  40%  { background-size: 55vmax 55vmax, 90vmax 90vmax, 60vmax 60vmax; background-position: 100% 0%, 10% 40%, 70% 100%; }
+  60%  { background-size: 85vmax 85vmax, 65vmax 65vmax, 100vmax 100vmax; background-position: 70% 100%, 30% -10%, 100% 40%; }
+  80%  { background-size: 60vmax 60vmax, 100vmax 100vmax, 55vmax 55vmax; background-position: 0% 70%, 80% 10%, 30% 20%; }
+  100% { background-size: 90vmax 90vmax, 55vmax 55vmax, 85vmax 85vmax; background-position: 60% 40%, 0% 100%, 90% -10%; }
+}
+@media (prefers-color-scheme: light) { body { --glow-k: .11; } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+.hq::before { display: none; }

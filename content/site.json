@@ -2,7 +2,7 @@
  "name": "SC Software",
  "family": "home",
  "url": "https://scsoftwarehq.com/",
- "v": "3",
+ "v": "4",
  "favicon_svg": "favicon.svg",
  "favicon_png": "favicon-32.png",
  "logo": "favicon.svg",
@@ -70,7 +70,8 @@
  "foot_text": "Useful software, made carefully.",
  "legal": "&copy; 2026 SC Software. SC Software is a trading name of Martin Wright, United Kingdom.",
  "head_extra": [
-  "<meta name=\"msvalidate.01\" content=\"373A2DD98340C6C5D9C2436596B910EB\">"
+  "<meta name=\"msvalidate.01\" content=\"373A2DD98340C6C5D9C2436596B910EB\">",
+  "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://scsoftwarehq.com/#org\",\"name\":\"SC Software\",\"alternateName\":[\"SC Software HQ\",\"SC Software (UK)\",\"SC Software & Games\",\"SC Games\"],\"url\":\"https://scsoftwarehq.com/\",\"logo\":\"https://scsoftwarehq.com/apple-touch-icon.png\",\"email\":\"support@scsoftwarehq.com\",\"description\":\"SC Software is an independent software studio in the United Kingdom, run by Martin Wright since 2026. It makes offline apps for Windows, Linux and Android, mobile games, and apps for Jira Cloud. Not connected with SC Software Oy of Finland.\",\"founder\":{\"@type\":\"Person\",\"name\":\"Martin Wright\"},\"foundingDate\":\"2026\",\"areaServed\":\"Worldwide\",\"address\":{\"@type\":\"PostalAddress\",\"addressCountry\":\"GB\"},\"sameAs\":[\"https://github.com/sc-software-tools\",\"https://www.youtube.com/@SCSoftwareTools\",\"https://www.youtube.com/@SCGamesStudio\",\"https://play.google.com/store/apps/developer?id=SC+Software+%26+Games\",\"https://marketplace.atlassian.com/vendors/143093054\",\"https://scsoftware.gumroad.com\",\"https://apps.scsoftwarehq.com/\",\"https://games.scsoftwarehq.com/\",\"https://docs.scsoftwarehq.com/\"],\"brand\":[{\"@type\":\"Brand\",\"name\":\"SC Utility Suite\"},{\"@type\":\"Brand\",\"name\":\"SC Games\"},{\"@type\":\"Brand\",\"name\":\"SC Engineering Suite\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://scsoftwarehq.com/#site\",\"url\":\"https://scsoftwarehq.com/\",\"name\":\"SC Software\",\"publisher\":{\"@id\":\"https://scsoftwarehq.com/#org\"}}]}</script>"
  ],
  "not_found_links": [
   [
