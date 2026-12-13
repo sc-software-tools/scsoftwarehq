@@ -509,6 +509,30 @@
       <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">From Google Play Android vitals: error reports since July, and 28-day user-perceived rates once Google has enough users to publish them (otherwise shown as –). ANR = app not responding.</p>
     </div>
 
+    <!-- WEBSITE + CHOCOLATEY (13 Dec 2026) -->
+    <div class="panel" style="border-color: rgba(56, 189, 248, 0.30);">
+      <div class="panel-header">
+        <h2 class="panel-title">Website visits</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="cf-note">Cloudflare Web Analytics, last 30 days</span></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Site</th><th class="n">Visits</th><th class="n">Page views</th></tr></thead>
+          <tbody id="cf-body"><tr><td colspan="3" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div id="cf-spark" style="margin-top:12px; height:48px; display:flex; align-items:flex-end; gap:2px;"></div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Cookie-free counts from Cloudflare's beacon on every SC site. Bars: visits per day.</p>
+      <h3 style="margin: 18px 0 8px; font-size: 0.95rem;">Chocolatey downloads</h3>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Package</th><th class="n">Downloads</th><th class="n">Latest approved</th></tr></thead>
+          <tbody id="choco-body"><tr><td colspan="3" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">From the public Chocolatey feed, all approved versions. New versions count once moderators approve them.</p>
+    </div>
+
     <!-- SALES -->
     <div class="panel" style="border-color: rgba(52, 211, 153, 0.28);">
       <div class="panel-header">
@@ -783,6 +807,7 @@
       el("metric-top-revenue").innerText = money(rev + pRev + gRev);
       el("metric-top-revenue-sub").innerText = "Store (" + money(rev + pRev) + ") + Gumroad (" + money(gRev) + ")";
       renderStability(data);
+      renderReach(data);
 
       // Sales
       // Where a sale came from. In-app buy links (1.2.2+) carry utm_source=app, utm_medium=<os> and
@@ -853,6 +878,22 @@
     }
 
     // ---------- stability ----------
+    function renderReach(data) {
+      var cf = data.cloudflare || {}, ch = data.chocolatey || {};
+      if (cf.sites && cf.sites.length) {
+        el("cf-body").innerHTML = cf.sites.map(function(x) { return "<tr><td><strong>" + esc(x.host) + "</strong></td><td class='n'>" + x.visits + "</td><td class='n'>" + x.page_views + "</td></tr>"; }).join("") +
+          "<tr class='total'><td>Total</td><td class='n'>" + cf.visits + "</td><td class='n'>" + cf.page_views + "</td></tr>";
+        var days = cf.daily || [], mx = Math.max.apply(null, days.map(function(d) { return d.visits; }).concat([1]));
+        el("cf-spark").innerHTML = days.map(function(d) { return "<div title='" + esc(d.date + ": " + d.visits + " visits") + "' style='flex:1;background:#38BDF8;opacity:.75;border-radius:2px 2px 0 0;height:" + Math.max(2, Math.round(d.visits / mx * 48)) + "px'></div>"; }).join("");
+        el("cf-note").innerText = cf.from + " to " + cf.to;
+      } else {
+        el("cf-body").innerHTML = "<tr><td colspan='3' class='muted' style='text-align:center; padding: 16px;'>" + (cf.error ? "Cloudflare: " + esc(cf.error) : "Appears after the next sync") + "</td></tr>";
+      }
+      var pk = (ch.packages || []).slice().sort(function(a, b) { return b.downloads - a.downloads; });
+      el("choco-body").innerHTML = pk.length ? pk.map(function(x) { return "<tr><td><strong>" + esc(x.name) + "</strong> <span class='muted' style='font-size:.75rem'>" + esc(x.id) + "</span></td><td class='n'>" + x.downloads + "</td><td class='n'>" + esc(x.latest || "pending") + "</td></tr>"; }).join("") +
+        "<tr class='total'><td>Total</td><td class='n'>" + (ch.total || 0) + "</td><td></td></tr>" : "<tr><td colspan='3' class='muted' style='text-align:center; padding: 16px;'>Appears after the next sync</td></tr>";
+    }
+
     function renderStability(data) {
       var rows = [], C = 0, H = 0, I = 0;
       (data.apps || []).concat(data.paid_apps || []).forEach(function(a) {
