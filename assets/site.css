@@ -64,3 +64,5 @@
   .hq-go { min-height: 32px; }
   .hq-panel > p { font-size: .95em; line-height: 1.5; }
 }
+/* Phones: the three ticks stack as one centred block with the ticks lined up, rather than each line centred on its own. */
+@media (max-width: 700px) { .hq-hero .trust { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; } }
