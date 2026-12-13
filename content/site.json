@@ -1,0 +1,127 @@
+{
+ "name": "SC Software",
+ "family": "home",
+ "url": "https://scsoftwarehq.com/",
+ "v": "1",
+ "favicon_svg": "favicon.svg",
+ "favicon_png": "favicon-32.png",
+ "logo": "favicon.svg",
+ "og_image": "https://scsoftwarehq.com/apple-touch-icon.png",
+ "body_class": "hq",
+ "nav": [
+  [
+   "Apps",
+   "https://apps.scsoftwarehq.com/"
+  ],
+  [
+   "Games",
+   "https://games.scsoftwarehq.com/"
+  ],
+  [
+   "Jira apps",
+   "https://docs.scsoftwarehq.com/"
+  ],
+  [
+   "Privacy",
+   "{base}privacy/"
+  ]
+ ],
+ "footer": [
+  {
+   "title": "Our sites",
+   "links": [
+    [
+     "Apps",
+     "https://apps.scsoftwarehq.com/"
+    ],
+    [
+     "Games",
+     "https://games.scsoftwarehq.com/"
+    ],
+    [
+     "Jira apps",
+     "https://docs.scsoftwarehq.com/"
+    ]
+   ]
+  },
+  {
+   "title": "Contact",
+   "links": [
+    [
+     "Email support",
+     "mailto:support@scsoftwarehq.com"
+    ],
+    [
+     "Report a security issue",
+     "mailto:security@scsoftwarehq.com"
+    ]
+   ]
+  },
+  {
+   "title": "Legal",
+   "links": [
+    [
+     "Privacy",
+     "{base}privacy/"
+    ]
+   ]
+  }
+ ],
+ "foot_text": "Useful software, made carefully.",
+ "legal": "&copy; 2026 SC Software. SC Software is a trading name of Martin Wright, United Kingdom.",
+ "head_extra": [
+  "<meta name=\"msvalidate.01\" content=\"373A2DD98340C6C5D9C2436596B910EB\">"
+ ],
+ "not_found_links": [
+  [
+   "SC Software home",
+   "/"
+  ],
+  [
+   "Apps",
+   "https://apps.scsoftwarehq.com/"
+  ],
+  [
+   "Games",
+   "https://games.scsoftwarehq.com/"
+  ],
+  [
+   "Jira apps",
+   "https://docs.scsoftwarehq.com/"
+  ]
+ ],
+ "pages": [
+  {
+   "out": "index.html",
+   "path": "",
+   "kind": "home",
+   "home": true,
+   "content": "home.html",
+   "title": "SC Software: apps, games and Jira tools",
+   "desc": "SC Software makes offline apps for Windows, Linux and Android, mobile games, and apps for Jira Cloud.",
+   "body_class": "home"
+  },
+  {
+   "out": "privacy/index.html",
+   "path": "privacy/",
+   "kind": "doc",
+   "toc": true,
+   "base": "../",
+   "content": "privacy.html",
+   "title": "Privacy | SC Software",
+   "desc": "One privacy policy for all SC Software websites and products: apps, games and Jira apps.",
+   "eyebrow": "Privacy",
+   "h1": "Privacy",
+   "lead": "One privacy policy for every SC Software website and product: our apps, our games and our Jira apps. Effective 12 December 2026."
+  },
+  {
+   "out": "404.html",
+   "path": "404.html",
+   "kind": "404",
+   "title": "Page not found | SC Software",
+   "desc": "This page could not be found.",
+   "robots": "noindex",
+   "base": "/"
+  }
+ ]
+}

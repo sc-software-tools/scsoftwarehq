@@ -1,71 +1,48 @@
-:root{--bg:#faf7ff;--surface:#fff;--text:#1d1230;--muted:#5b4d77;--accent:#6d28d9;--border:#e4dcf2;--focus:#db2777}
-@media (prefers-color-scheme:dark){:root{--bg:#120a1f;--surface:#1d1230;--text:#f4eefc;--muted:#b3a5cf;--accent:#c084fc;--border:#3a2a57;--focus:#f9a8d4}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-.top{padding:56px 16px 24px}.brand{margin:0;font-weight:700;color:var(--accent);letter-spacing:.02em}
-h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:.3em 0}.lead{color:var(--muted);font-size:1.1rem;max-width:60ch;margin:0}
-.cards{list-style:none;padding:0;margin:24px 0 40px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{position:relative;transition:border-color .15s,transform .15s,box-shadow .15s;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px}
-.card img{border-radius:16px}.card h2{margin:8px 0 0;font-size:1.3rem}.card h2 a{color:inherit;text-decoration:none}
-.card p{margin:0;color:var(--muted);flex:1}.go{color:var(--accent);font-weight:600;margin-top:8px}
-a{color:var(--accent)}a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
-.foot{border-top:1px solid var(--border);padding:24px 16px 40px;color:var(--muted);font-size:.95rem}.foot p{margin:.3em 0}
-.card h2 a::after{content:"";position:absolute;inset:0;border-radius:16px}
-.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
-.card:hover .go{text-decoration:underline}.card:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-.card h2 a:focus-visible{outline:none}
-@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
-/* Background: a soft aurora in the app colours that shifts very slowly, plus the anti-gravity field above it. */
-body{position:relative;overflow-x:hidden}
-.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.aurora span{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.28;animation:drift 70s ease-in-out infinite alternate}
-.aurora span:nth-child(1){background:#0ea5e9;left:-15vmax;top:-20vmax}
-.aurora span:nth-child(2){background:#8b5cf6;right:-20vmax;top:10vmax;animation-duration:90s;animation-delay:-20s}
-.aurora span:nth-child(3){background:#f59e0b;left:20vmax;bottom:-30vmax;opacity:.18;animation-duration:110s;animation-delay:-45s}
-@media (prefers-color-scheme:dark){.aurora span{opacity:.22}.aurora span:nth-child(3){opacity:.14}}
-@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.12)}100%{transform:translate(-6vmax,10vmax) scale(.95)}}
-.field{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
-.top,main,.foot{position:relative;z-index:1}
-.card{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px)}
-@media (prefers-reduced-motion:reduce){.aurora span{animation:none}}
-/* Phones and small tablets: bigger, bolder panels with a full-width button each, and finger-sized links. */
-.foot a{display:inline-flex;align-items:center;min-height:44px}
-@media (max-width:640px){
-  .top{padding:44px 16px 4px}
-  h1{font-size:2.1rem}
-  .lead{font-size:1.05rem}
-  .cards{gap:14px;margin:22px 0 30px}
-  .card{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-items:center;padding:18px;border-radius:20px}
-  .card img{grid-row:1;width:64px;height:64px;border-radius:16px}
-  .card h2{margin:0;font-size:1.3rem}
-  .card p{grid-column:1/-1;margin-top:10px;font-size:1rem}
-  .go{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:14px;border-radius:14px;background:var(--accent);color:#fff;font-size:1rem}
-  .card:active{transform:scale(.98)}
-  .card:hover .go{text-decoration:none}
-  .foot{padding:20px 16px 32px}
-}
-@media (max-width:640px) and (prefers-color-scheme:dark){.go{color:#1d1230}}
-.foot-links{display:flex;flex-wrap:wrap;gap:4px 22px}
-@media (max-width:640px){.foot-links{gap:8px}.foot-links a{flex:1 1 auto;justify-content:center;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-decoration:none}}
-/* Privacy page */
-.top--small{padding-top:28px}
-.brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-.doc{max-width:820px;padding-bottom:24px}
-.doc h2{margin-top:2em;scroll-margin-top:16px}
-.doc li{margin:.5em 0}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 8px}
-.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);text-decoration:none;font-weight:600}
-.policy-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.policy-card{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:16px;border:1px solid var(--border);background:var(--surface);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-.policy-card span{color:var(--muted);flex:1}
-.policy-card em{font-style:normal;font-weight:700;color:var(--accent)}
-.policy-card:hover{border-color:var(--accent);transform:translateY(-2px)}
-@media (max-width:640px){.toc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:0 16px}.toc a{flex:none}}
-.legal .top, .legal .doc, .legal .foot { max-width: 820px; }
-.policy-cards { grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 640px) { .policy-cards { grid-template-columns: 1fr; } }
-/* Fluid sizing: text and spacing scale smoothly with the screen. */
-body{font-size:clamp(16px,15px + .35vw,19px)}
-.wrap{padding-inline:clamp(16px,4vw,40px)}
-.card h2{font-size:clamp(1.2rem,1rem + .6vw,1.5rem)}
+/* scsoftwarehq.com: the studio's home. Shared design system in sc.css; this file adds the four-colour identity,
+   the moving dash field and the three site panels. */
+.hq .eyebrow { background: linear-gradient(90deg, #22c55e, #0ea5e9, #8b5cf6, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.field { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.aurora { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.aurora span { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: .22; animation: drift 40s ease-in-out infinite alternate; }
+.aurora span:nth-child(1) { background: #10b981; left: -20vmax; top: -20vmax; }
+.aurora span:nth-child(2) { background: #3b82f6; right: -25vmax; top: 10vmax; animation-duration: 52s; }
+.aurora span:nth-child(3) { background: #a855f7; left: 20vmax; bottom: -30vmax; animation-duration: 46s; }
+@keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.1); } }
+@media (prefers-color-scheme: light) { .aurora span { opacity: .16; } }
+.hq main, .hq .site-foot { position: relative; }
+.hq .site-foot { background: color-mix(in srgb, var(--bg-2) 82%, transparent); backdrop-filter: blur(6px); }
+.hq-hero { text-align: center; padding-block: clamp(56px, 9vw, 140px) var(--sp-3); }
+.hq-hero::before { display: none; }
+.hq-hero h1 { font-size: clamp(2.4rem, 1.4rem + 4.6vw, 5rem); letter-spacing: -.04em; max-width: 16ch; margin-inline: auto; }
+.hq-hero h1 em { font-style: normal; background: linear-gradient(90deg, #22c55e, #0ea5e9 35%, #8b5cf6 70%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hq-hero .lead { margin: var(--sp-2) auto 0; }
+.hq-hero .trust { justify-content: center; }
+.hq-panels-section { padding-top: var(--sp-2); }
+.hq-panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.hq-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 16px; padding: var(--sp-3) var(--sp-2) var(--sp-2); border-radius: calc(var(--radius) + 4px); text-decoration: none;
+  background: linear-gradient(165deg, rgba(var(--app), .16), transparent 50%), color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line-2); backdrop-filter: blur(10px);
+  transition: transform .25s, box-shadow .25s, border-color .25s; }
+.hq-panel::after { content: ""; position: absolute; right: -30%; bottom: -40%; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(rgba(var(--app), .3), transparent 70%); pointer-events: none; }
+.hq-panel:hover { transform: translateY(-6px); border-color: rgba(var(--app), .7); box-shadow: 0 24px 60px rgba(var(--app), .22); }
+.hq-panel__top { display: flex; align-items: center; gap: 16px; }
+.hq-logo { width: clamp(60px, 4vw + 36px, 76px); height: auto; border-radius: 24%; box-shadow: 0 14px 30px rgba(var(--app), .35); }
+.hq-panel h2 { font-size: var(--fs-3); }
+.hq-kicker { margin: 4px 0 0; color: rgb(var(--app)); font-weight: 700; font-size: var(--fs-0); }
+.hq-panel > p { margin: 0; color: var(--text-2); flex: 1; }
+.hq-icons { display: flex; flex-wrap: wrap; gap: 10px; }
+.hq-icons img { width: 48px; height: 48px; border-radius: 13px; box-shadow: 0 8px 18px rgba(0,0,0,.28); transition: transform .3s; }
+.hq-icons--many img { width: 36px; height: 36px; border-radius: 10px; }
+.hq-panel:hover .hq-icons img { transform: translateY(-3px); }
+.hq-panel:hover .hq-icons img:nth-child(even) { transform: translateY(-6px) rotate(-4deg); }
+.hq-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: var(--text); }
+.hq-go::after { content: "\2197"; transition: transform .2s; }
+.hq-panel:hover .hq-go::after { transform: translate(3px, -3px); }
+.hq .value a { color: var(--brand); }
+.hq .values .value { backdrop-filter: blur(8px); background: color-mix(in srgb, var(--surface) 88%, transparent); }
+/* Privacy: product cards inside the policy */
+.policy-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.policy-card { display: block; padding: 16px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text-2); }
+.policy-card:hover { border-color: var(--line-2); }
+.policy-card b, .policy-card strong { color: var(--text); }
+@media (max-width: 960px) { .hq-panels { grid-template-columns: 1fr; max-width: 640px; margin-inline: auto; } }
+@media (max-width: 560px) { .policy-cards { grid-template-columns: 1fr; } }
