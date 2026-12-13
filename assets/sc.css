@@ -434,6 +434,16 @@ h2 { font-size: var(--fs-3); }
 /* Guide pages: title and text share one centred 760px column. Privacy: contents list aligned with the page title. */
 .guide .page-hero .wrap, .wrap.doc { width: min(100% - clamp(32px, 6vw, 64px), 760px); margin-inline: auto; }
 .doc-layout { justify-content: start; }
+
+/* Phones: grid and flex children may never grow wider than the screen because of a wide child (thumbnail rows,
+   long words). Without this a one-column grid sizes to its widest item and the right edge is cut off. */
+.p-hero__grid, .hero-grid, .gm-hero__grid, .game, .suite, .dl, .dl-row, .p-theater, .p-pay, .doc-layout, .help-grid, .help-cols, .values, .catalogue, .p-features, .p-plans, .p-steps, .p-others, .hq-panels, .foot-grid { min-width: 0; }
+.p-hero__grid > *, .hero-grid > *, .gm-hero__grid > *, .game > *, .suite > *, .dl > *, .dl-row > *, .p-theater > *, .p-pay > *, .doc-layout > *, .help-grid > *, .help-cols > *,
+.values > *, .catalogue > *, .p-features > *, .p-plans > *, .p-steps > *, .p-others > *, .hq-panels > *, .foot-grid > *, .app-top > div, .p-id > div, .game-id > div, .dl-app > span { min-width: 0; }
+@media (max-width: 960px) { .p-hero__grid, .p-theater, .p-pay { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .gm-hero__grid, .game { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .hero-grid, .suite, .dl, .dl-row { grid-template-columns: minmax(0, 1fr); } }
+h1, h2, h3, p, li, a, summary, td { overflow-wrap: break-word; }
 .doc-single { max-width: 760px; }
 .page-hero--404 { text-align: center; padding-block: clamp(80px, 14vw, 180px); }
 .page-hero--404 h1, .page-hero--404 .lead { margin-inline: auto; }
