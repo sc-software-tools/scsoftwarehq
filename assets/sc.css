@@ -188,7 +188,7 @@ h2 { font-size: var(--fs-3); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero::before, .orbit { animation: none; }
+  .hero::before, .orbit, .p-hero::before, .page-hero::before { animation: none; }
   .stage-shot img { transition: none; }
   .btn, .app-card, .video-frame img { transition: none; }
 }
@@ -448,3 +448,20 @@ h1, h2, h3, p, li, a, summary, td { overflow-wrap: break-word; }
 .page-hero--404 { text-align: center; padding-block: clamp(80px, 14vw, 180px); }
 .page-hero--404 h1, .page-hero--404 .lead { margin-inline: auto; }
 .page-hero--404 .hero-ctas { justify-content: center; margin-top: var(--sp-3); }
+
+/* Living background light: each colour patch in the hero glow roams, grows and shrinks on its own slow path.
+   Colours are unchanged; only the size and position of each gradient layer move. */
+.hero::before, .p-hero::before, .page-hero::before { background-repeat: no-repeat; background-size: 130% 140%, 125% 135%, 135% 145%; background-position: 0% 0%, 100% 0%, 50% 100%;
+  animation: aurora 26s ease-in-out infinite alternate, glow-roam 34s ease-in-out infinite alternate; }
+.p-hero::before { animation: aurora 30s ease-in-out infinite alternate, glow-roam 38s ease-in-out infinite alternate; }
+.page-hero::before { animation: glow-roam 40s ease-in-out infinite alternate; }
+@keyframes glow-roam {
+  0%   { background-size: 110% 120%, 110% 120%, 115% 125%; background-position: 0% 0%, 100% 0%, 50% 100%; }
+  20%  { background-size: 210% 230%, 150% 165%, 170% 185%; background-position: 70% 45%, 85% 70%, 0% 80%; }
+  40%  { background-size: 150% 165%, 230% 250%, 130% 140%; background-position: 100% 0%, 10% 55%, 100% 25%; }
+  60%  { background-size: 240% 260%, 120% 135%, 220% 240%; background-position: 35% 100%, 0% 0%, 60% 0%; }
+  80%  { background-size: 130% 145%, 200% 215%, 160% 175%; background-position: 0% 60%, 60% 100%, 20% 40%; }
+  100% { background-size: 190% 205%, 140% 155%, 250% 270%; background-position: 90% 75%, 100% 30%, 85% 90%; }
+}
+
+@media (prefers-reduced-motion: reduce) { .hero::before, .p-hero::before, .page-hero::before { animation: none; } }

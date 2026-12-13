@@ -46,3 +46,21 @@
 .policy-card b, .policy-card strong { color: var(--text); }
 @media (max-width: 960px) { .hq-panels { grid-template-columns: 1fr; max-width: 640px; margin-inline: auto; } }
 @media (max-width: 560px) { .policy-cards { grid-template-columns: 1fr; } }
+/* Fit the hero and all three site panels on one screen on laptops and desktops (scales with the window height). */
+@media (min-width: 961px) {
+  .hq-hero { padding-block: clamp(16px, 5vh - 20px, 110px) clamp(6px, 1.6vh, 24px); }
+  .hq-hero h1 { font-size: clamp(2.2rem, min(1.4rem + 4.6vw, 6.6vh), 5rem); max-width: 18ch; }
+  .hq-hero .lead { margin-top: clamp(8px, 1.6vh, 20px); }
+  .hq-hero .trust { margin-top: clamp(8px, 1.6vh, 20px); }
+  .hq-panels-section { padding-top: clamp(4px, 1vh, 16px); }
+  .hq-panel { gap: clamp(8px, 1.4vh, 16px); padding: clamp(16px, 2.6vh, 32px) var(--sp-2) clamp(12px, 2vh, 24px); }
+  .hq-logo { width: clamp(52px, 6.4vh, 76px); }
+}
+@media (min-width: 961px) and (max-height: 760px) { .hq-hero .trust { display: none; } }
+@media (min-width: 961px) and (max-height: 660px) { .hq-hero .lead { display: none; } .hq-hero .eyebrow { margin-bottom: 6px; } }
+@media (min-width: 961px) and (max-height: 860px) {
+  .hq-icons { flex-wrap: nowrap; overflow: hidden; gap: 8px; }
+  .hq-icons img, .hq-icons--many img { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+  .hq-go { min-height: 32px; }
+  .hq-panel > p { font-size: .95em; line-height: 1.5; }
+}
