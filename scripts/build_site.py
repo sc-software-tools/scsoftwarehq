@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = json.load(open(os.path.join(ROOT, "content", "site.json"), encoding="utf-8"))
 E = html.escape
 FAMILY = [("home", "https://scsoftwarehq.com/", "SC Software"), ("apps", "https://apps.scsoftwarehq.com/", "Apps"),
-          ("games", "https://games.scsoftwarehq.com/", "Games"), ("jira", "https://docs.scsoftwarehq.com/", "Jira apps")]
+          ("games", "https://games.scsoftwarehq.com/", "Games"), ("jira", "https://suite.scsoftwarehq.com/", "Jira apps")]
 FAMILY_CSS = open(os.path.join(ROOT, "content", "family.css"), encoding="utf-8").read().strip()
 
 
