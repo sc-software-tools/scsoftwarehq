@@ -1,0 +1,89 @@
+/* ==== Phones and small tablets (owner request, 12 Dec 2026) =========================================================
+   Finger-sized controls (44px or more), readable text (14px or more), compact app cards, swipeable rows, and no
+   installer-file buttons on phones (mobile.js adds a "send this to your computer" card instead). Desktop unchanged. */
+
+/* Shown by mobile.js on phones only. */
+.send-to-pc { margin: 18px 0; padding: 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(140deg, rgba(16,185,129,.16), rgba(59,130,246,.14)); }
+.send-to-pc__title { margin: 0 0 6px; font-weight: 800; font-size: 18px; }
+.send-to-pc__text { margin: 0 0 14px; font-size: 15px; line-height: 1.5; opacity: .9; }
+.send-to-pc__actions { display: grid; gap: 10px; }
+.send-to-pc__btn { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 14px; font: inherit;
+  font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; color: inherit; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.2); }
+.send-to-pc__btn--main { background: #10b981; border-color: #10b981; color: #04130d; }
+.is-phone .desktop-only, .is-phone .smartscreen-note, .is-phone .winget-badge,
+.is-phone #download-matrix .matrix-container, .is-phone #download-matrix .download-intro code { display: none !important; }
+
+@media (max-width: 760px) {
+  html { scroll-padding-top: 76px; }
+  body { -webkit-tap-highlight-color: rgba(16,185,129,.18); }
+
+  /* Readable text everywhere. */
+  .eyebrow, .band-kicker, .band-pill, .reel-tag, .device-badge, .hero-benefits li, .hero-platform, .copyright,
+  .tab-label span, th, td, small, code, .pricing-cta-sub, .compare-badge, .sig-badge, .sig-note, .winget-badge span,
+  .master-actions p, .download-intro, p > span { font-size: 14px !important; }
+  .band-lead, .hero-sub, .section-heading p { font-size: 16px !important; line-height: 1.55; }
+
+  /* Header, menu and footer: finger-sized. */
+  .navbar .brand, a.brand { min-height: 44px; display: inline-flex; align-items: center; }
+  details.mobile-menu > summary { min-height: 44px; min-width: 64px; display: inline-flex; align-items: center; justify-content: center; }
+  details.mobile-menu a { display: flex; align-items: center; min-height: 48px; font-size: 17px; }
+  nav.footer-links { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  nav.footer-links a { display: flex; align-items: center; min-height: 44px; font-size: 15px !important; }
+  section.privacy-strip a, p > a { padding-block: 8px; }
+
+  /* Buttons: full width and tall. */
+  .btn, .btn-fluent-primary, .btn-fluent-secondary, .stage-cta-btn { min-height: 50px; font-size: 16px !important; }
+  .hero-cta-group { display: grid !important; grid-template-columns: 1fr; gap: 10px; }
+  .hero-cta-group .btn { width: 100%; justify-content: center; }
+
+  /* Swipeable rows: app shortcuts, filters, showcase tabs, other apps, platform and demo tabs. */
+  .app-shortcuts, .filter-pills, .stage-tabs-track, .other-apps-nav, .platform-switcher, .sig-tabs, .theater-tabs {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scroll-snap-type: x proximity;
+    scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .app-shortcuts::-webkit-scrollbar, .filter-pills::-webkit-scrollbar, .stage-tabs-track::-webkit-scrollbar,
+  .other-apps-nav::-webkit-scrollbar { display: none; }
+  .app-shortcuts a, .filter-pill, .stage-tab, .other-app-chip, .plat-btn, .sig-tab, .theater-tab, .stage-mode-btn {
+    flex: none; min-height: 44px; display: inline-flex !important; align-items: center; gap: 8px; padding: 0 16px !important;
+    font-size: 15px !important; scroll-snap-align: start; white-space: nowrap; border-radius: 999px; }
+  .app-shortcuts a img { width: 26px; height: 26px; }
+
+  /* App cards (home page): compact, one clear action each. */
+  .showcase-band { padding: 18px !important; gap: 14px !important; border-radius: 22px !important; }
+  .showcase-band .band-media { order: -1; }
+  .showcase-band .device-frame { border-radius: 16px; }
+  .showcase-band .band-head img { width: 60px; height: 60px; border-radius: 14px; }
+  .showcase-band .band-title { font-size: 24px !important; }
+  .showcase-band .band-title a { display: inline-flex; align-items: center; min-height: 44px; }
+  .showcase-band .band-lead { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .showcase-band .band-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; scrollbar-width: none; }
+  .showcase-band .band-pill { flex: none; }
+  .showcase-band .band-tiers { display: none !important; }
+  .band-actions { display: grid !important; grid-template-columns: 1fr; gap: 10px; }
+  .band-actions .btn { width: 100%; justify-content: center; }
+  .band-actions a.other-download { display: flex !important; align-items: center; justify-content: center; min-height: 50px;
+    border-radius: 14px; border: 1px solid rgba(255,255,255,.2); font-size: 16px !important; font-weight: 700; text-decoration: none; }
+  .device-play-fab { min-height: 44px !important; padding: 0 16px !important; font-size: 15px !important; }
+
+  /* Videos: a swipeable strip instead of a long stack. */
+  .video-reel-grid { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 14px; scroll-snap-type: x mandatory;
+    scrollbar-width: none; margin-inline: -16px; padding: 4px 16px 10px; }
+  .video-reel-grid::-webkit-scrollbar { display: none; }
+  .video-reel-grid > * { flex: 0 0 78%; scroll-snap-align: center; }
+
+  /* Questions and technical details: big tap rows. */
+  details > summary { min-height: 48px; display: flex; align-items: center; font-size: 16px; }
+
+  /* Tables that remain (desktop browsers on small windows): scroll inside, never the page. */
+  .matrix-container { overflow-x: auto; }
+  td a.link-btn, td a.link-sub, td button.link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .app-shortcuts, .filter-pills, .video-reel-grid { scroll-behavior: auto; } }
+/* Installer-related buttons stay hidden on phones even inside card button rows. */
+.is-phone .band-actions a.desktop-only, .is-phone .hero-cta-group a.desktop-only { display: none !important; }
+@media (max-width: 760px) {
+  .showcase-band .band-pills { display: none !important; }
+  .showcase-band .band-lead { -webkit-line-clamp: 3; }
+  .showcase-band .device-frame img, .showcase-band .device-frame video { max-height: 190px; object-fit: cover; object-position: top; }
+}

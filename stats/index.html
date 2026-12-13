@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>SC Software Command Center</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="stylesheet" href="/assets/stats/style.css?v=5">
+  <style>
+    /* Command Center Specific Styling */
+    .dashboard-canvas {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: #121214;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lock-card {
+      background: #1E1E22;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .lock-icon {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+    }
+
+    .lock-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #FFFFFF;
+    }
+
+    .lock-sub {
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      margin-bottom: 24px;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.6rem;
+      text-align: center;
+      letter-spacing: 12px;
+      background: #111113;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+      font-family: Consolas, monospace;
+    }
+
+    .pin-input:focus {
+      outline: none;
+      border-color: #0078D4;
+      box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.25);
+    }
+
+    .pin-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #0078D4;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .pin-btn:hover {
+      background: #1084E3;
+    }
+
+    .pin-error {
+      color: #F87171;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Dashboard Shell */
+    .dash-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      width: 100%;
+      flex: 1;
+    }
+
+    .dash-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .dash-header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dash-header-title h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .dash-header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dash-pill-btn {
+      padding: 6px 14px;
+      background: #27272A;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: #D4D4D8;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .dash-pill-btn:hover {
+      background: #323238;
+      color: #FFFFFF;
+    }
+
+    /* Headline Metric Cards Grid */
+    .headline-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: #242428;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: #A1A1AA;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .metric-val {
+      font-size: 2.1rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #FFFFFF;
+    }
+
+    .metric-sub {
+      font-size: 0.78rem;
+      color: #71717A;
+      margin-top: 6px;
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #34D399;
+      background: rgba(16, 124, 65, 0.2);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge-live-dot {
+      width: 6px;
+      height: 6px;
+      background: #34D399;
+      border-radius: 50%;
+    }
+
+    /* Major Ecosystem Panels */
+    .panel {
+      background: #242428;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0;
+      color: #FFFFFF;
+    }
+
+    .panel-sub {
+      font-size: 0.84rem;
+      color: #A1A1AA;
+      margin-bottom: 20px;
+    }
+
+    /* Sub-panels inside an Ecosystem */
+    .sub-section-title {
+      font-size: 1.0rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 24px 0 12px 0;
+    }
+
+    /* Tables */
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .stat-table th, .stat-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+
+    .stat-table th {
+      background: #1E1E22;
+      color: #A1A1AA;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-table tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .bar-container {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #0078D4;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .ext-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .ext-card {
+      background: #1E1E22;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-decoration: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .ext-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .ext-card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ext-card-desc {
+      font-size: 0.8rem;
+      color: #A1A1AA;
+    }
+
+    @media (max-width: 960px) {
+      .headline-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .headline-grid { grid-template-columns: 1fr; }
+    }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .three-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .mini-card { background: #19191D; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 14px 16px; }
+    .mini-card h4 { font-size: 0.9rem; font-weight: 600; color: #FFFFFF; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+    .mini-card h4 span { font-size: 0.75rem; color: #A1A1AA; font-weight: 500; }
+    .bar-row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 34px; align-items: center; gap: 8px; font-size: 0.8rem; color: #D4D4D8; margin: 5px 0; }
+    .bar-row .bar-container { margin: 0; }
+    .bar-row .num { text-align: right; color: #A1A1AA; font-variant-numeric: tabular-nums; }
+    .bar-row .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mix-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #27272A; margin: 6px 0 8px; }
+    .mix-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: #A1A1AA; }
+    .mix-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .stat-table td.n, .stat-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .stat-table tr.total td { border-top: 1px solid rgba(255,255,255,0.14); font-weight: 700; color: #FFFFFF; }
+    .muted { color: #71717A; }
+    .stat-table td { color: #D4D4D8; }
+    .stat-table td strong { color: #FFFFFF; }
+    .stat-table td.muted, .stat-table td .muted { color: #8A8A93; }
+    details.fold > summary .muted { margin-left: auto; margin-right: 14px; font-weight: 500; font-size: 0.8rem; }
+    details.fold { background: #19191D; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; margin-top: 12px; }
+    details.fold > summary { cursor: pointer; padding: 12px 16px; font-size: 0.88rem; font-weight: 600; color: #E4E4E7; list-style: none; display: flex; justify-content: space-between; }
+    details.fold > summary::-webkit-details-marker { display: none; }
+    details.fold > summary::after { content: "Show \25BE"; font-size: 0.75rem; color: #71717A; font-weight: 500; }
+    details.fold[open] > summary::after { content: "Hide \25B4"; }
+    details.fold > .fold-body { padding: 0 16px 16px; overflow-x: auto; }
+    .more-link { background: none; border: 0; color: #38BDF8; font-size: 0.76rem; cursor: pointer; padding: 4px 0 0; }
+    .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .link-row a { font-size: 0.8rem; color: #D4D4D8; text-decoration: none; background: #19191D; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 12px; }
+    .link-row a:hover { border-color: rgba(56,189,248,0.5); color: #FFFFFF; }
+    @media (max-width: 640px) { .stat-table th, .stat-table td { padding: 8px 6px; font-size: 0.76rem; } .hide-sm { display: none; } }
+  </style>
+<link rel="stylesheet" href="/assets/stats/mobile.css?v=2">
+<!-- Cloudflare Web Analytics: cookieless, no personal data --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d86223512b7c4da28629d92f74abe2d7"}'></script>
+<style id="sc-family-css">.sc-family{background:rgba(0,0,0,.28);border-bottom:1px solid rgba(255,255,255,.06);font:500 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;position:relative;z-index:60}.sc-family__in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:flex-end;gap:2px;overflow-x:auto;scrollbar-width:none}.sc-family__in::-webkit-scrollbar{display:none}.sc-family a{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:0 10px;color:rgba(203,213,225,.62);text-decoration:none!important;white-space:nowrap;position:relative;transition:color .15s}.sc-family a:hover{color:#fff}.sc-family a[aria-current]{color:#fff}.sc-family a[aria-current]::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:1px;background:currentColor;opacity:.7}.sc-family .sc-family__home{margin-right:auto;padding-left:0;font-weight:700;color:rgba(255,255,255,.8)}.sc-family__dot{width:6px;height:6px;margin-right:7px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0ea5e9,#8b5cf6,#f59e0b)}.sc-family .sc-family__home[aria-current]::after{left:13px;right:0}@media (max-width:640px){.sc-family a{min-height:34px;padding:0 8px;font-size:12.5px}}@media print{.sc-family{display:none}}</style>
+</head>
+<body class="dashboard-canvas">
+<nav class="sc-family" aria-label="SC Software sites"><div class="sc-family__in"><a href="https://scsoftwarehq.com/" class="sc-family__home" aria-current="page"><span class="sc-family__dot" aria-hidden="true"></span>SC Software</a><a href="https://apps.scsoftwarehq.com/">Apps</a><a href="https://games.scsoftwarehq.com/">Games</a><a href="https://suite.scsoftwarehq.com/">Jira apps</a></div></nav>
+
+  <!-- PIN Protection Lock Screen -->
+  <div class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">&#128274;</div>
+      <h2 class="lock-title">SC Command Center</h2>
+      <p class="lock-sub">Enter your 4-digit PIN to access private metrics</p>
+      <input type="password" id="pin-input" class="pin-input" maxlength="4" placeholder="••••" autofocus>
+      <button class="pin-btn" onclick="verifyPin()">Unlock Dashboard</button>
+      <div class="pin-error" id="pin-error">Incorrect PIN. Please try again.</div>
+    </div>
+  </div>
+
+  <div class="dash-container" id="dash-shell" style="display: none;">
+
+    <div class="dash-topbar">
+      <div class="dash-header-title">
+        <img src="/favicon.svg" width="28" height="28" alt="SC">
+        <h1>SC Software &middot; Command Center</h1>
+      </div>
+      <div class="dash-header-actions">
+        <button class="dash-pill-btn" onclick="fetchData()">&#8635; Refresh Data</button>
+        <button class="dash-pill-btn" onclick="lockOut()">&#128274; Lock</button>
+        <a href="https://scsoftwarehq.com/" class="dash-pill-btn">SC Software &nearr;</a>
+      </div>
+    </div>
+
+    <!-- GRAND TOTALS -->
+    <div class="headline-grid">
+      <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.35);">
+        <div class="metric-label" style="color: #38BDF8;">Total Ecosystem Installs</div>
+        <div class="metric-val" id="metric-combined-installs" style="color: #38BDF8;">--</div>
+        <div class="metric-sub" id="metric-combined-sub">GitHub + Store + Snap</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(45, 212, 191, 0.35);">
+        <div class="metric-label" style="color: #2DD4BF;">Confirmed Installs</div>
+        <div class="metric-val" id="metric-real-users" style="color: #2DD4BF;">--</div>
+        <div class="metric-sub" id="metric-real-users-sub">Store + Snap, counted per app</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(168, 85, 247, 0.35);">
+        <div class="metric-label" style="color: #C084FC;">Total Sales</div>
+        <div class="metric-val" id="metric-top-upgrades" style="color: #C084FC;">0</div>
+        <div class="metric-sub" id="metric-top-upgrades-sub">Store Add-ons (0) + Gumroad (0)</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(52, 211, 153, 0.35);">
+        <div class="metric-label" style="color: #34D399;">Total Money Made</div>
+        <div class="metric-val" id="metric-top-revenue" style="color: #34D399;">$0.00</div>
+        <div class="metric-sub" id="metric-top-revenue-sub">Gross USD (Store + Gumroad)</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(34, 197, 94, 0.35);">
+        <div class="metric-label" id="metric-stability-label" style="color: #4ADE80;">Stability (Microsoft Store)</div>
+        <div class="metric-val" id="metric-top-stability" style="color: #4ADE80;">--</div>
+        <div class="metric-sub" id="metric-top-crashes">crashes and hangs per 100 installs</div>
+      </div>
+    </div>
+
+    <!-- APPS AT A GLANCE -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Apps at a Glance</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="sync-note">Syncing…</span></span>
+      </div>
+      <div class="mix-bar" id="mix-bar"></div>
+      <div class="mix-legend" id="mix-legend"></div>
+      <div style="overflow-x: auto; margin-top: 14px;">
+        <table class="stat-table">
+          <thead>
+            <tr>
+              <th>App</th>
+              <th class="n">MS Store</th>
+              <th class="n">GitHub Win</th>
+              <th class="n">GitHub Linux</th>
+              <th class="n">Snap</th>
+              <th class="n">Total reach</th>
+              <th class="n">PRO sold</th>
+              <th class="n">Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="glance-body"><tr><td colspan="8" class="muted" style="text-align:center; padding: 20px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">MS Store = device installs · GitHub = installer/archive downloads (includes test and winget validation downloads) · Snap = active installs on the latest day.</p>
+    </div>
+
+    <!-- PAID APPS -->
+    <div class="panel" style="border-color: rgba(245, 177, 61, 0.30);">
+      <div class="panel-header">
+        <h2 class="panel-title">Paid Apps</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="paid-note">Creator Forge · FileFlow · PaperTrail · ROM &amp; Disc Smith</span></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead>
+            <tr>
+              <th>App</th>
+              <th class="n">Store sales</th>
+              <th class="n">Store installs</th>
+              <th class="n">Gumroad sales</th>
+              <th class="n">GitHub Win</th>
+              <th class="n">GitHub Linux</th>
+              <th class="n">Snap</th>
+              <th class="n">Updates</th>
+              <th class="n">Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="paid-body"><tr><td colspan="9" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Sold once per app: Store sales are app purchases (not add-ons); Gumroad sales are licence keys. GitHub = installer/package downloads (anyone can download; the app stays locked until bought). Updates = installed copies fetching a new version. Google Play: closed test until production access.</p>
+    </div>
+
+    <!-- STABILITY -->
+    <div class="panel" style="border-color: rgba(248, 113, 113, 0.30);">
+      <div class="panel-header">
+        <h2 class="panel-title">Stability</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="stab-note">Microsoft Store error reports</span></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>App</th><th class="n">Store installs</th><th class="n">Crashes</th><th class="n">Hangs</th><th class="n">Per 100 installs</th><th class="hide-sm">Details</th></tr></thead>
+          <tbody id="stab-body"><tr><td colspan="6" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">From Windows error reporting on Microsoft Store installs (crashes and "not responding" hangs), all time. Direct downloads, Snap and Linux report nothing, so their crashes are not counted here. Per 100 installs is a rough guide; Partner Center's own crash rate uses only opted-in devices.</p>
+    </div>
+
+    <!-- SALES -->
+    <div class="panel" style="border-color: rgba(52, 211, 153, 0.28);">
+      <div class="panel-header">
+        <h2 class="panel-title">Sales</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> Microsoft Store IAP + Gumroad</span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Product</th><th>Channel</th><th>Came from</th><th class="hide-sm">Date</th><th class="n">Units</th><th class="n">Revenue</th><th class="n">Share</th></tr></thead>
+          <tbody id="sales-body"><tr><td colspan="7" class="muted" style="text-align:center; padding: 16px;">No sales yet.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted" id="sales-source-summary" style="margin: 10px 2px 0; font-size: 0.85rem;"></p>
+      <details class="fold">
+        <summary>Gumroad products &amp; prices <span class="muted" id="gumroad-count"></span></summary>
+        <div class="fold-body">
+          <table class="stat-table">
+            <thead><tr><th>Product</th><th class="n">Price</th><th class="n">Units</th><th class="n">Revenue</th></tr></thead>
+            <tbody id="gumroad-table-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <!-- AUDIENCE -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Audience</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> Countries &middot; Windows versions &middot; Linux distros</span>
+      </div>
+      <div class="three-col">
+        <div class="mini-card"><h4>Countries (Store + Snap) <span id="market-total-badge"></span></h4><div id="markets-list"></div><div class="muted" style="font-size:0.72rem;margin-top:6px">GitHub downloads carry no location, so they are not counted here.</div></div>
+        <div class="mini-card"><h4>Windows versions <span id="os-total-badge"></span></h4><div id="os-list"></div></div>
+        <div class="mini-card"><h4>Linux distros (Snap) <span id="distro-total-badge"></span></h4><div id="distro-list"></div></div>
+      </div>
+    </div>
+
+    <!-- CHANNEL DETAIL (collapsed) -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Channel Detail</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> Last synced <span id="store-last-updated">…</span></span>
+      </div>
+
+      <details class="fold">
+        <summary>Microsoft Store <span class="muted" id="store-fold-note"></span></summary>
+        <div class="fold-body">
+          <table class="stat-table">
+            <thead><tr><th>App</th><th class="hide-sm">Product ID</th><th class="n">Acquisitions</th><th class="n">Installs</th><th class="n">PRO sold</th><th class="n">Revenue</th><th class="n">Crashes</th></tr></thead>
+            <tbody id="store-table-body"></tbody>
+          </table>
+          <p class="panel-sub" style="margin: 8px 0 0; font-size: 0.75rem;" id="store-date-range"></p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>GitHub releases <span class="muted" id="github-fold-note"></span></summary>
+        <div class="fold-body">
+          <div style="display:flex; gap:8px; align-items:center; margin: 4px 0 10px;">
+            <label for="release-filter" style="font-size: 0.8rem; color: #A1A1AA;">Release:</label>
+            <select id="release-filter" onchange="renderGitHubMetrics()" style="background: #111114; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 5px 8px; font-size: 0.8rem;">
+              <option value="ALL">All releases</option>
+            </select>
+          </div>
+          <table class="stat-table">
+            <thead><tr><th>Package</th><th class="n">.exe</th><th class="n">.zip</th><th class="n">.deb</th><th class="n">.tar.gz / AppImage</th><th class="n">Total</th></tr></thead>
+            <tbody id="download-table-body"></tbody>
+          </table>
+          <p class="panel-sub" style="margin: 8px 0 0; font-size: 0.75rem;" id="github-aux-note"></p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>Snap Store <span class="muted" id="snap-fold-note"></span></summary>
+        <div class="fold-body">
+          <table class="stat-table">
+            <thead><tr><th>App</th><th>Snap</th><th class="n">Active installs</th><th class="hide-sm">As of</th></tr></thead>
+            <tbody id="snap-table-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <!-- PORTALS -->
+    <div class="link-row" style="margin: 8px 0 32px;">
+      <a href="https://partner.microsoft.com/dashboard/apps-and-games/overview" target="_blank">Partner Center &nearr;</a>
+      <a href="https://snapcraft.io/snaps" target="_blank">Snapcraft &nearr;</a>
+      <a href="https://gumroad.com/dashboard" target="_blank">Gumroad &nearr;</a>
+      <a href="https://play.google.com/console" target="_blank">Play Console &nearr;</a>
+      <a href="https://sc-software.goatcounter.com" target="_blank">GoatCounter &nearr;</a>
+      <a href="https://github.com/sc-software-tools/sc-utility-suite-dist/releases" target="_blank">GitHub Releases &nearr;</a>
+    </div>
+  </div>
+
+  <script>
+    // The data is published encrypted (AES-256-GCM, key from the PIN via PBKDF2-SHA256). The PIN is never in this page.
+    var STATS_PIN = null;
+    function b64bytes(b) { return Uint8Array.from(atob(b), function(c) { return c.charCodeAt(0); }); }
+    function decryptStats(blob, pin) {
+      if (!blob || blob.format !== "sc-stats-enc/1" || !window.crypto || !crypto.subtle) return Promise.reject(new Error("cannot decrypt"));
+      return crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"])
+        .then(function(base) { return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64bytes(blob.salt), iterations: blob.iterations }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
+        .then(function(key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64bytes(blob.iv) }, key, b64bytes(blob.ct)); })
+        .then(function(buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+    }
+    var cachedReleases = [];
+    var lastData = null;
+    var ghByApp = {};        // app name -> {win, linux}
+    var gitHubDownloadsTotal = 0;
+    var pollTimer = null;
+    var regionNames = (typeof Intl !== "undefined" && Intl.DisplayNames) ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+    var EMBEDDED_STORE_DATA_ENC = null;   /* data lives at apps.scsoftwarehq.com/ecosystem-data.enc.json (written by the sync workflow) */
+
+    var APP_ORDER = ["SC Utility Suite", "HEIC Studio", "PDF Knife", "Archive Unpacker", "Media Trim", "Dup Scrub", "Screen Lens", "USB Flasher", "Pulse Cut"];
+    var PACKAGE_MATCHERS = [
+      { name: "SC Utility Suite (All-In-One)", app: "SC Utility Suite", prefix: "SC_Utility_Suite_AllInOne", deb: null },
+      { name: "SC Utility Suite", app: "SC Utility Suite", prefix: "SC_Utility_Suite", tar: "SuiteHub", deb: "sc-suite-hub" },   // after All-In-One
+      { name: "Archive Unpacker", app: "Archive Unpacker", prefix: "ArchiveUnpacker", deb: "sc-archive-unpacker" },
+      { name: "Dup Scrub", app: "Dup Scrub", prefix: "DupScrub", deb: "sc-dup-scrub" },
+      { name: "HEIC Studio", app: "HEIC Studio", prefix: "HeicStudio", deb: "sc-heic-studio" },
+      { name: "Media Trim", app: "Media Trim", prefix: "MediaTrim", deb: "sc-media-trim" },
+      { name: "PDF Knife", app: "PDF Knife", prefix: "PdfKnife", deb: "sc-pdf-knife" },
+      { name: "Screen Lens", app: "Screen Lens", prefix: "ScreenLens", deb: "sc-screen-lens" },
+      { name: "USB Flasher", app: "USB Flasher", prefix: "UsbFlasher", deb: "sc-usb-flasher" },
+      { name: "Creator Forge", app: "Creator Forge", prefix: "CreatorForge", deb: "sc-creator-forge", paid: true },
+      { name: "FileFlow", app: "FileFlow", prefix: "FileFlow", deb: "sc-file-flow", paid: true },
+      { name: "PaperTrail", app: "PaperTrail", prefix: "PaperTrail", deb: "sc-paper-trail", paid: true },
+      { name: "ROM & Disc Smith", app: "ROM & Disc Smith", prefix: "RomDiscSmith", deb: "sc-rom-disc-smith", paid: true },
+      { name: "Pulse Studio", app: "Pulse Studio", prefix: "PulseStudio", deb: "sc-pulse-studio", paid: true },
+      { name: "Pulse Cut", app: "Pulse Cut", prefix: "PulseCut", deb: "sc-pulse-cut" }
+    ];
+    var PAID_ORDER = ["Creator Forge", "FileFlow", "PaperTrail", "ROM & Disc Smith", "Pulse Studio", "Pulse Cut Premium"];
+    var paidUpdates = {};    // app -> downloads from the expansion-latest update channel (installed copies updating)
+
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function money(v) { return "$" + Number(v || 0).toFixed(2); }
+    function el(id) { return document.getElementById(id); }
+    function resolveCountryName(code, fallback) {
+      if (!code || code.length !== 2) return fallback || code || "Global";
+      try { return (regionNames && regionNames.of(code.toUpperCase())) || fallback || code; } catch (e) { return fallback || code; }
+    }
+
+    // ---------- auth ----------
+    function showDash() { el("lock-screen").style.display = "none"; el("dash-shell").style.display = "block"; fetchData(); startAutoPoll(); }
+    function unlockWith(pin) {
+      return loadBlob().then(function(blob) { return decryptStats(blob, pin); }).then(function() { STATS_PIN = pin; sessionStorage.setItem("sc_dash_pin", pin); showDash(); return true; });
+    }
+    function checkAuth() { sessionStorage.removeItem("sc_dash_auth"); var pin = sessionStorage.getItem("sc_dash_pin"); if (pin) unlockWith(pin).catch(function() { sessionStorage.removeItem("sc_dash_pin"); }); }
+    function verifyPin() {
+      unlockWith(el("pin-input").value).then(function() { el("pin-error").style.display = "none"; })
+        .catch(function() { el("pin-error").style.display = "block"; el("pin-input").value = ""; el("pin-input").focus(); });
+    }
+    el("pin-input").addEventListener("keypress", function(e) { if (e.key === "Enter") verifyPin(); });
+    function lockOut() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      sessionStorage.removeItem("sc_dash_pin"); STATS_PIN = null;
+      el("lock-screen").style.display = "flex"; el("dash-shell").style.display = "none"; el("pin-input").value = ""; el("pin-input").focus();
+    }
+    function startAutoPoll() { if (pollTimer) clearInterval(pollTimer); pollTimer = setInterval(fetchData, 60000); }
+
+    // ---------- data ----------
+    function fetchData() { fetchGitHubReleases(); fetchStoreStats(); }
+
+    var lastGitHubLive = 0;
+    function useReleases(releases) {
+      if (!Array.isArray(releases) || !releases.length) return false;
+      // keep whichever snapshot has more downloads (counts only ever grow; avoids a stale copy replacing a newer one)
+      function sum(rs) { return rs.reduce(function(t, r) { return t + (r.assets || []).reduce(function(u, a) { return u + (a.download_count || 0); }, 0); }, 0); }
+      if (cachedReleases.length && sum(releases) < sum(cachedReleases)) return false;
+      cachedReleases = releases;
+      var sel = el("release-filter"), current = sel.value || "ALL";
+      sel.innerHTML = "<option value='ALL'>All releases</option>" + releases.filter(function(r) { return /^suite-v|^expansion-v|^pulsecut-v|^v\d/.test(r.tag_name); })
+        .map(function(r) { return "<option value='" + esc(r.tag_name) + "'>" + esc(r.tag_name) + "</option>"; }).join("");
+      sel.value = current;
+      renderGitHubMetrics();
+      return true;
+    }
+    function fetchGitHubReleases() {
+      // GitHub allows 60 anonymous requests per hour per visitor; the hourly sync already includes the counts,
+      // so ask GitHub directly at most every 10 minutes and keep the last good numbers if it refuses.
+      if (Date.now() - lastGitHubLive < 10 * 60 * 1000) return;
+      lastGitHubLive = Date.now();
+      fetch("https://api.github.com/repos/sc-software-tools/sc-utility-suite-dist/releases?per_page=100", { cache: "no-store", headers: { "Accept": "application/vnd.github.v3+json" } })
+        .then(function(res) { if (!res.ok) throw new Error("GitHub HTTP " + res.status); return res.json(); })
+        .then(useReleases)
+        .catch(function(err) { console.warn("Live GitHub counts unavailable; showing the synced counts.", err); });
+    }
+
+    var DATA_URLS = ["https://apps.scsoftwarehq.com/ecosystem-data.enc.json", "https://raw.githubusercontent.com/sc-software-tools/sc-utility-suite-dist/main/ecosystem-data.enc.json"];
+    function loadBlob() {
+      var ts = Date.now();
+      return fetch(DATA_URLS[0] + "?t=" + ts, { cache: "no-store" }).then(function(res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+        .catch(function() { return fetch(DATA_URLS[1] + "?t=" + ts, { cache: "no-store" }).then(function(res) { if (!res.ok) throw new Error(res.status); return res.json(); }); });
+    }
+    function fetchStoreStats() {
+      if (!STATS_PIN) return;
+      loadBlob().then(function(blob) { return decryptStats(blob, STATS_PIN); }).then(renderData).catch(function(e) { console.error(e); });
+    }
+
+    function classifyAsset(name) {
+      var lower = name.toLowerCase();
+      for (var i = 0; i < PACKAGE_MATCHERS.length; i++) {
+        var pkg = PACKAGE_MATCHERS[i], pref = pkg.prefix.toLowerCase();
+        if (lower.indexOf(pref + "_setup_") === 0 && lower.slice(-4) === ".exe") return { index: i, type: "exe" };
+        if (lower.indexOf(pref + "_") === 0 && lower.slice(-13) === "_portable.zip") return { index: i, type: "zip" };
+        if (lower.indexOf((pkg.tar || pkg.prefix).toLowerCase() + "-") === 0 && lower.indexOf("-linux-") !== -1 && lower.slice(-7) === ".tar.gz") return { index: i, type: "targz" };
+        if (pkg.deb && lower.indexOf(pkg.deb + "_") === 0 && lower.slice(-4) === ".deb") return { index: i, type: "deb" };
+        if (lower.indexOf((pkg.tar || pkg.prefix).toLowerCase() + "-") === 0 && lower.slice(-9) === ".appimage") return { index: i, type: "targz" };   // AppImage counts with the portable Linux builds
+      }
+      return null;
+    }
+
+    // ---------- GitHub ----------
+    function renderGitHubMetrics() {
+      var tag = el("release-filter").value || "ALL";
+      var rows = PACKAGE_MATCHERS.map(function(p) { return { name: p.name, exe: 0, zip: 0, deb: 0, targz: 0, total: 0 }; });
+      var all = 0, aux = 0, shown = 0;
+      ghByApp = {}; paidUpdates = {};
+      cachedReleases.forEach(function(rel) {
+        var inFilter = tag === "ALL" || rel.tag_name === tag;
+        (rel.assets || []).forEach(function(a) {
+          var dl = a.download_count || 0, m = classifyAsset(a.name || "");
+          if (m && (rel.tag_name === "expansion-latest" || rel.tag_name === "pulsecut-latest")) { var u = PACKAGE_MATCHERS[m.index].app; paidUpdates[u] = (paidUpdates[u] || 0) + dl; return; }
+          if (!m) { if (inFilter) aux += dl; return; }
+          all += dl;
+          var app = PACKAGE_MATCHERS[m.index].app;
+          ghByApp[app] = ghByApp[app] || { win: 0, linux: 0 };
+          ghByApp[app][(m.type === "exe" || m.type === "zip") ? "win" : "linux"] += dl;
+          if (inFilter) { var r = rows[m.index]; r[m.type] += dl; r.total += dl; shown += dl; }
+        });
+      });
+      gitHubDownloadsTotal = all;
+      el("download-table-body").innerHTML = rows.filter(function(r) { return r.total > 0; }).sort(function(a, b) { return b.total - a.total; }).map(function(r) {
+        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.exe + "</td><td class='n'>" + r.zip + "</td><td class='n'>" + r.deb + "</td><td class='n'>" + r.targz + "</td><td class='n'><strong>" + r.total + "</strong></td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td colspan='4'></td><td class='n'>" + shown + "</td></tr>";
+      el("github-aux-note").innerText = "Checksums and source archives: " + aux + " further downloads (not counted).";
+      el("github-fold-note").innerText = all + " downloads · " + cachedReleases.length + " releases";
+      renderOverview();
+    }
+
+    // ---------- Store / Gumroad / Snap ----------
+    function bars(listId, items, limit) {
+      var box = el(listId), max = Math.max.apply(null, items.map(function(i) { return i.count; }).concat([1]));
+      function row(i) { return "<div class='bar-row'><span class='lbl' title='" + esc(i.label) + "'>" + esc(i.label) + "</span><div class='bar-container'><div class='bar-fill' style='width:" + Math.round(i.count / max * 100) + "%'></div></div><span class='num'>" + i.count + "</span></div>"; }
+      if (!items.length) { box.innerHTML = "<div class='muted' style='font-size:0.8rem'>No data yet.</div>"; return; }
+      var head = items.slice(0, limit).map(row).join(""), rest = items.slice(limit);
+      box.innerHTML = head + (rest.length ? "<div class='more' style='display:none'>" + rest.map(row).join("") + "</div><button class='more-link' onclick=\"var m=this.previousElementSibling;var o=m.style.display==='none';m.style.display=o?'block':'none';this.innerText=o?'Show fewer':'+" + rest.length + " more'\">+" + rest.length + " more</button>" : "");
+    }
+
+    function renderData(data) {
+      lastData = data;
+      if (data.github && data.github.releases) useReleases(data.github.releases);
+      var apps = data.apps || [], snap = data.snap || {}, g = data.gumroad || {};
+      el("store-last-updated").innerText = data.last_updated || "–";
+      el("sync-note").innerText = "Synced " + (data.last_updated || "–");
+      el("store-date-range").innerText = "Store data: " + (data.date_range || "");
+
+      // Store detail
+      var acq = 0, inst = 0, sold = 0, rev = 0, crashes = 0;
+      el("store-table-body").innerHTML = apps.map(function(a) {
+        acq += a.acquisitions || 0; inst += a.installs || 0; crashes += a.crashes || 0;
+        var s = a.inapp_purchases || 0, r = s > 0 ? Number(a.inapp_revenue_usd || 0) : 0; sold += s; rev += r;
+        return "<tr><td><strong>" + esc(a.name) + "</strong></td><td class='hide-sm muted'>" + esc(a.product_id) + "</td><td class='n'>" + (a.acquisitions || 0) + "</td><td class='n'>" + (a.installs || 0) + "</td><td class='n'>" + s + "</td><td class='n'>" + money(r) + "</td><td class='n'>" + ((a.crashes || 0) + (a.hangs || 0)) + "</td></tr>";
+      }).join("");
+      el("store-fold-note").innerText = inst + " installs · " + acq + " acquisitions";
+
+      // Top cards (upgrades, money, stability)
+      var gSales = g.total_sales || 0, gRev = g.total_revenue_usd || 0;   // Gumroad totals already include the paid apps' keys
+      var pSold = 0, pRev = 0; (data.paid_apps || []).forEach(function(p) { pSold += p.store_sales || 0; pRev += Number(p.store_revenue_usd || 0); });
+      el("metric-top-upgrades").innerText = sold + pSold + gSales;
+      el("metric-top-upgrades-sub").innerText = "Store add-ons (" + sold + ") + Store paid apps (" + pSold + ") + Gumroad (" + gSales + ")";
+      el("metric-top-revenue").innerText = money(rev + pRev + gRev);
+      el("metric-top-revenue-sub").innerText = "Store (" + money(rev + pRev) + ") + Gumroad (" + money(gRev) + ")";
+      renderStability(data);
+
+      // Sales
+      // Where a sale came from. In-app buy links (1.2.2+) carry utm_source=app, utm_medium=<os> and
+      // utm_campaign=<app permalink>, "suite-<permalink>" (Suite app) or "cross-<permalink>" (Suite offer in a standalone app).
+      var APP_BY_PERMALINK = { "sc-heic-studio": "HEIC Studio", "sc-pdf-knife": "PDF Knife", "sc-archive-unpacker": "Archive Unpacker", "sc-media-trim": "Media Trim", "sc-dup-scrub": "Dup Scrub", "sc-screen-lens": "Screen Lens", "sc-usb-flasher": "USB Flasher" };
+      function saleSource(s) {
+        if (!/gumroad/i.test(s.source || "")) return (s.kind === "app purchase" || /\(app purchase\)/.test(s.addon_name || "")) ? "Microsoft Store (app purchase)" : "In-app (Store add-on)";
+        if (s.utm_source === "app") {
+          var os = s.utm_medium ? s.utm_medium.charAt(0).toUpperCase() + s.utm_medium.slice(1) : "";
+          var c = s.utm_campaign || "", where;
+          if (c.indexOf("suite-") === 0) where = "Suite app (" + (APP_BY_PERMALINK[c.slice(6)] || c.slice(6)) + ")";
+          else if (c.indexOf("cross-") === 0) where = (APP_BY_PERMALINK[c.slice(6)] || c.slice(6)) + " app, Suite offer";
+          else where = (APP_BY_PERMALINK[c] || c || "app") + " app";
+          return "In-app · " + where + (os ? " · " + os : "");
+        }
+        if (s.discover) return "Gumroad Discover";
+        if (s.utm_source) return "Link: " + s.utm_source + (s.utm_campaign ? " / " + s.utm_campaign : "");
+        if (s.referrer && s.referrer !== "direct") return "Web: " + s.referrer.replace(/^https?:\/\//, "").split("/")[0];
+        return s.utm_source === undefined ? "Not recorded" : "Website / direct";
+      }
+      var sales = [];
+      (data.sales_history || []).forEach(function(s) { sales.push({ product: s.addon_name || s.app, channel: s.source || "Microsoft Store", from: saleSource(s), date: s.date || "", units: s.quantity || 1, rev: Number(s.revenue_usd || 0) }); });
+      if (!(data.sales_history || []).some(function(s) { return /gumroad/i.test(s.source || ""); }))
+        (g.products || []).forEach(function(p) { if ((p.sales || 0) > 0) sales.push({ product: p.name, channel: /Utility Suite/.test(p.name) ? "Gumroad (Suite key)" : "Gumroad", from: "", date: "all time", units: p.sales, rev: Number(p.revenue_usd || 0) }); });
+      var totalRev = sales.reduce(function(t, s) { return t + s.rev; }, 0);
+      el("sales-body").innerHTML = sales.length ? sales.map(function(s) {
+        return "<tr><td><strong>" + esc(s.product) + "</strong></td><td>" + esc(s.channel) + "</td><td class='muted'>" + esc(s.from) + "</td><td class='hide-sm muted'>" + esc(s.date) + "</td><td class='n'>" + s.units + "</td><td class='n'>" + money(s.rev) + "</td><td class='n'>" + (totalRev > 0 ? Math.round(s.rev / totalRev * 100) : 0) + "%</td></tr>";
+      }).join("") : "<tr><td colspan='7' class='muted' style='text-align:center; padding:16px;'>No sales yet.</td></tr>";
+      // One-line summary: sales grouped by where they came from (in-app per OS, Store add-on, Discover, web).
+      var bySrc = {};
+      sales.forEach(function(s) {
+        var k = s.from || "Not recorded";
+        if (/^In-app · /.test(k)) k = "In-app (" + k.split(" · ").pop() + ")";
+        bySrc[k] = (bySrc[k] || 0) + s.units;
+      });
+      el("sales-source-summary").innerText = sales.length ? "By source: " + Object.keys(bySrc).sort(function(a, b) { return bySrc[b] - bySrc[a]; }).map(function(k) { return k + " " + bySrc[k]; }).join(" · ") : "";
+      el("gumroad-count").innerText = (g.products || []).length + " products";
+      el("gumroad-table-body").innerHTML = (g.products || []).map(function(p) {
+        return "<tr><td>" + esc(p.name) + "</td><td class='n'>" + esc(p.price || "") + "</td><td class='n'>" + (p.sales || 0) + "</td><td class='n'>" + money(p.revenue_usd) + "</td></tr>";
+      }).join("");
+
+      // Audience
+      // Store installs + Snap active installs, merged by country code.
+      var byCode = {};
+      (data.markets || []).forEach(function(m) { var c = (m.code || m.country || "?").toUpperCase(); byCode[c] = (byCode[c] || 0) + m.count; });
+      ((data.snap || {}).countries || []).forEach(function(m) { var c = (m.code || "?").toUpperCase(); byCode[c] = (byCode[c] || 0) + m.count; });
+      var markets = Object.keys(byCode).map(function(c) { return { label: resolveCountryName(c, c), count: byCode[c] }; }).sort(function(a, b) { return b.count - a.count; });
+      el("market-total-badge").innerText = markets.length + " countries · " + markets.reduce(function(t, m) { return t + m.count; }, 0) + " installs";
+      bars("markets-list", markets, 6);
+      var oses = (data.os_breakdown || []).map(function(o) { return { label: o.os, count: o.count }; });
+      el("os-total-badge").innerText = oses.reduce(function(t, o) { return t + o.count; }, 0) + " installs";
+      bars("os-list", oses, 6);
+      var fam = {};
+      (snap.os_breakdown || []).forEach(function(o) {
+        var name = (o.os || "?").split("/")[0]; name = name.charAt(0).toUpperCase() + name.slice(1);
+        fam[name] = (fam[name] || 0) + o.count;
+      });
+      var distros = Object.keys(fam).map(function(k) { return { label: k, count: fam[k] }; }).sort(function(a, b) { return b.count - a.count; });
+      el("distro-total-badge").innerText = (snap.total_installs || 0) + " active";
+      bars("distro-list", distros, 6);
+
+      // Snap detail
+      el("snap-table-body").innerHTML = (snap.snaps || []).slice().sort(function(a, b) { return (b.installs || 0) - (a.installs || 0); }).map(function(s) {
+        return "<tr><td><strong>" + esc(s.name) + "</strong></td><td><a href='https://snapcraft.io/" + esc(s.snap) + "' target='_blank' style='color:#38BDF8; text-decoration:none'>" + esc(s.snap) + "</a></td><td class='n'>" + (s.installs || 0) + "</td><td class='hide-sm muted'>" + esc(s.as_of || "") + "</td></tr>";
+      }).join("");
+      el("snap-fold-note").innerText = (snap.total_installs || 0) + " active installs" + (snap.configured === false ? " (last known)" : "");
+      renderOverview();
+    }
+
+    // ---------- stability ----------
+    function renderStability(data) {
+      var rows = [], C = 0, H = 0, I = 0;
+      (data.apps || []).concat(data.paid_apps || []).forEach(function(a) {
+        var id = a.product_id || a.store_id, inst = a.installs != null ? a.installs : (a.store_installs || 0);
+        var r = { name: a.name, id: id, inst: inst || 0, c: a.crashes || 0, h: a.hangs || 0 };
+        C += r.c; H += r.h; I += r.inst; rows.push(r);
+      });
+      rows.sort(function(a, b) { return (b.c + b.h) - (a.c + a.h) || b.inst - a.inst; });
+      function rate(f, i) { return i > 0 ? (f / i * 100) : 0; }
+      function colour(x) { return x >= 5 ? "#F87171" : x >= 1 ? "#FBBF24" : "#4ADE80"; }
+      el("stab-body").innerHTML = rows.map(function(r) {
+        var x = rate(r.c + r.h, r.inst);
+        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.inst + "</td><td class='n'>" + r.c + "</td><td class='n'>" + r.h +
+          "</td><td class='n' style='color:" + colour(x) + "'><strong>" + (r.inst ? x.toFixed(1) : "–") + "</strong></td><td class='hide-sm'><a target='_blank' rel='noopener' style='color:#38BDF8;text-decoration:none' href='https://partner.microsoft.com/dashboard/insights/analytics/store/health?productId=" + esc(r.id) + "'>Partner Center &nearr;</a></td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + I + "</td><td class='n'>" + C + "</td><td class='n'>" + H + "</td><td class='n'>" + rate(C + H, I).toFixed(1) + "</td><td class='hide-sm'></td></tr>";
+      var t = rate(C + H, I);
+      el("metric-top-stability").innerText = I ? t.toFixed(1) : "--";
+      el("metric-top-stability").style.color = colour(t);
+      el("metric-stability-label").style.color = colour(t);
+      el("metric-top-crashes").innerText = C + " crashes · " + H + " hangs per " + I + " Store installs (per 100)";
+      el("stab-note").innerText = (C + H) ? (C + H) + " failure reports across " + rows.filter(function(r) { return r.c + r.h; }).length + " apps" : "No failure reports";
+    }
+
+    // ---------- paid apps ----------
+    function renderPaidApps() {
+      var data = lastData || {}, snap = data.snap || {}, g = data.gumroad || {};
+      var byName = {}; (data.paid_apps || []).forEach(function(p) { byName[p.name] = p; });
+      var snaps = {}; (snap.snaps || []).forEach(function(s) { snaps[s.name] = s.installs || 0; });
+      var gum = {}; (g.products || []).forEach(function(p) { gum[p.name] = p; });
+      var T = { ss: 0, si: 0, gs: 0, win: 0, linux: 0, snap: 0, upd: 0, rev: 0 };
+      var rows = PAID_ORDER.map(function(name) {
+        var p = byName[name] || {}, gp = gum["SC " + name] || {}, gh = ghByApp[name] || { win: 0, linux: 0 };
+        var r = { name: name, ss: p.store_sales || 0, si: p.store_installs || 0, gs: gp.sales || 0, win: gh.win, linux: gh.linux, snap: snaps[name] || 0,
+                  upd: paidUpdates[name] || 0, rev: Number(p.store_revenue_usd || 0) + Number(gp.revenue_usd || 0) };
+        Object.keys(T).forEach(function(k) { T[k] += r[k]; });
+        return r;
+      });
+      el("paid-body").innerHTML = rows.map(function(r) {
+        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.ss + "</td><td class='n'>" + r.si + "</td><td class='n'>" + r.gs + "</td><td class='n'>" + r.win +
+          "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'>" + r.upd + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.ss + "</td><td class='n'>" + T.si + "</td><td class='n'>" + T.gs + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux +
+        "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.upd + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
+      el("paid-note").innerText = (T.ss + T.gs) + " sold · " + money(T.rev);
+      return T;
+    }
+
+    // ---------- overview ----------
+    function renderOverview() {
+      var data = lastData || {}, snap = data.snap || {}, g = data.gumroad || {};
+      var store = {}, snaps = {}, sold = {}, rev = {};
+      (data.apps || []).forEach(function(a) { store[a.name] = a.installs || 0; var s = a.inapp_purchases || 0; sold[a.name] = (sold[a.name] || 0) + s; rev[a.name] = (rev[a.name] || 0) + (s > 0 ? Number(a.inapp_revenue_usd || 0) : 0); });
+      (snap.snaps || []).forEach(function(s) { snaps[s.name] = s.installs || 0; });
+      (g.products || []).forEach(function(p) {
+        var app = APP_ORDER.filter(function(n) { return p.name.indexOf(n) === 0 || p.name.indexOf("SC " + n) === 0; })[0];
+        if (app) { sold[app] = (sold[app] || 0) + (p.sales || 0); rev[app] = (rev[app] || 0) + Number(p.revenue_usd || 0); }
+      });
+      var T = { store: 0, win: 0, linux: 0, snap: 0, reach: 0, sold: 0, rev: 0 };
+      var rows = APP_ORDER.map(function(name) {
+        var gh = ghByApp[name] || { win: 0, linux: 0 };
+        var r = { name: name, store: store[name] || 0, win: gh.win, linux: gh.linux, snap: snaps[name] || 0, sold: sold[name] || 0, rev: rev[name] || 0 };
+        r.reach = r.store + r.win + r.linux + r.snap;
+        ["store", "win", "linux", "snap", "reach", "sold", "rev"].forEach(function(k) { T[k] += r[k]; });
+        return r;
+      }).sort(function(a, b) { return b.reach - a.reach; });
+      var max = Math.max.apply(null, rows.map(function(r) { return r.reach; }).concat([1]));
+      el("glance-body").innerHTML = rows.map(function(r) {
+        return "<tr><td><strong>" + esc(r.name) + "</strong><div class='bar-container' style='margin-top:5px; max-width:160px'><div class='bar-fill' style='width:" + Math.round(r.reach / max * 100) + "%'></div></div></td>" +
+          "<td class='n'>" + r.store + "</td><td class='n'>" + r.win + "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'><strong>" + r.reach + "</strong></td><td class='n'>" + r.sold + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.store + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux + "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.reach + "</td><td class='n'>" + T.sold + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
+
+      var parts = [["Microsoft Store", T.store, "#38BDF8"], ["GitHub Windows", T.win, "#818CF8"], ["GitHub Linux", T.linux, "#F59E0B"], ["Snap Store", T.snap, "#F472B6"]];
+      el("mix-bar").innerHTML = parts.map(function(p) { return "<div style='width:" + (T.reach ? p[1] / T.reach * 100 : 0) + "%; background:" + p[2] + "' title='" + p[0] + ": " + p[1] + "'></div>"; }).join("");
+      el("mix-legend").innerHTML = parts.map(function(p) { return "<span><i style='background:" + p[2] + "'></i>" + p[0] + " " + p[1] + " (" + (T.reach ? Math.round(p[1] / T.reach * 100) : 0) + "%)</span>"; }).join("");
+
+      var P = renderPaidApps();
+      var snapTotal = snap.total_installs || 0, storeAll = T.store + P.si;
+      el("metric-combined-installs").innerText = gitHubDownloadsTotal + storeAll + snapTotal;
+      el("metric-combined-sub").innerText = "GitHub (" + gitHubDownloadsTotal + ") + Store (" + storeAll + ") + Snap (" + snapTotal + ")";
+      // Real users = devices with the app installed (Store installs + Snap active installs); GitHub downloads include
+      // our own test and winget-validation downloads, so they are left out of this one.
+      el("metric-real-users").innerText = storeAll + snapTotal;
+      el("metric-real-users-sub").innerText = "Store (" + storeAll + ") + Snap (" + snapTotal + "), per app";
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
