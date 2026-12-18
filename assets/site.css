@@ -79,3 +79,4 @@
 .qb-variety { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line-2); }
 .qb-note { margin-top: var(--sp-2); color: var(--muted); max-width: 70ch; }
 @media (max-width: 760px) { .qb-shots { grid-template-columns: 1fr; } }
+.qb-soon { cursor: default; }
