@@ -2,7 +2,7 @@
  "name": "SC Software",
  "family": "home",
  "url": "https://scsoftwarehq.com/",
- "v": "6",
+ "v": "7",
  "favicon_svg": "favicon.svg",
  "favicon_png": "favicon-32.png",
  "logo": "favicon.svg",
@@ -23,7 +23,7 @@
   ],
   [
    "Quibbo",
-   "{base}quibbo/"
+   "https://quibbo.scsoftwarehq.com/"
   ],
   [
    "Privacy",
@@ -48,7 +48,7 @@
     ],
     [
      "Quibbo",
-     "{base}quibbo/"
+     "https://quibbo.scsoftwarehq.com/"
     ]
    ]
   },
@@ -111,14 +111,25 @@
    "body_class": "home"
   },
   {
-   "out": "quibbo/index.html",
-   "path": "quibbo/",
+   "out": "index.html",
+   "path": "",
    "kind": "page",
-   "base": "../",
+   "base": "https://scsoftwarehq.com/",
    "content": "quibbo.html",
    "title": "Quibbo: private AI assistant for Android | SC Software",
    "desc": "Quibbo is an AI assistant whose AI runs on your phone. It handles notifications, spots scam texts and gets everyday jobs done through your apps. No account, no adverts, no tracking.",
-   "body_class": "qb"
+   "body_class": "qb",
+   "site_root": "../quibbo-site",
+   "url": "https://quibbo.scsoftwarehq.com/",
+   "icon": "./",
+   "og_image": "https://scsoftwarehq.com/assets/quibbo/icon.png"
+  },
+  {
+   "out": "quibbo/index.html",
+   "kind": "redirect",
+   "path": "quibbo/",
+   "to": "https://quibbo.scsoftwarehq.com/",
+   "title": "Quibbo"
   },
   {
    "out": "privacy/index.html",

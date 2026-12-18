@@ -29,6 +29,11 @@ def family_bar():
 
 
 def page(p):
+    if p["kind"] == "redirect":
+        to = E(p["to"])
+        return (f'<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<title>{E(p["title"])}</title>\n'
+                f'<meta name="robots" content="noindex">\n<link rel="canonical" href="{to}">\n'
+                f'<meta http-equiv="refresh" content="0; url={to}">\n</head>\n<body><p><a href="{to}">{to}</a></p></body>\n</html>\n')
     b = p.get("base", "")
     body = open(os.path.join(ROOT, "content", p["content"]), encoding="utf-8").read() if p.get("content") else ""
     body = body.replace("{base}", b)
@@ -52,6 +57,14 @@ def page(p):
     small = " <small>%s</small>" % E(CFG["name_small"]) if CFG.get("name_small") else ""
     home = b or "./"
     extra_head = "\n".join(CFG.get("head_extra", [])) if p.get("home") else ""
+    # A page built for its own site (quibbo.scsoftwarehq.com) has its own address and icon; the design files stay here.
+    url = p.get("url", CFG["url"] + p["path"])
+    icons = (f'<link rel="icon" href="{b}{CFG["favicon_svg"]}" type="image/svg+xml">\n'
+             f'<link rel="icon" href="{b}{CFG["favicon_png"]}" sizes="32x32" type="image/png">\n'
+             f'<link rel="apple-touch-icon" href="{b}apple-touch-icon.png">') if "icon" not in p else (
+             f'<link rel="icon" href="{p["icon"]}favicon-32.png" sizes="32x32" type="image/png">\n'
+             f'<link rel="icon" href="{p["icon"]}favicon.ico" sizes="any">\n'
+             f'<link rel="apple-touch-icon" href="{p["icon"]}apple-touch-icon.png">')
     return f'''<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -62,15 +75,13 @@ def page(p):
 <meta name="robots" content="{p.get("robots", "index, follow")}">
 <meta name="theme-color" content="#07090f" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-<link rel="canonical" href="{CFG["url"]}{p["path"]}">
-<link rel="icon" href="{b}{CFG["favicon_svg"]}" type="image/svg+xml">
-<link rel="icon" href="{b}{CFG["favicon_png"]}" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="{b}apple-touch-icon.png">
+<link rel="canonical" href="{url}">
+{icons}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{E(p["title"])}">
 <meta property="og:description" content="{E(p["desc"])}">
-<meta property="og:url" content="{CFG["url"]}{p["path"]}">
-<meta property="og:image" content="{CFG["og_image"]}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{p.get("og_image", CFG["og_image"])}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{b}assets/sc.css?v={CFG["v"]}">
 <link rel="stylesheet" href="{b}assets/site.css?v={CFG["v"]}">
@@ -106,7 +117,7 @@ def page(p):
 
 
 for p in CFG["pages"]:
-    out = os.path.join(ROOT, p["out"])
+    out = os.path.join(ROOT, p.get("site_root", ""), p["out"])
     os.makedirs(os.path.dirname(out) or ROOT, exist_ok=True)
     open(out, "w", encoding="utf-8", newline="\n").write(page(p))
     print("built", p["out"])
