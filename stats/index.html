@@ -574,6 +574,17 @@
           </table>
         </div>
       </details>
+      <!-- Gumroad buy link clicks (18 Dec 2026) -->
+      <h3 style="margin: 18px 0 8px; font-size: 0.95rem;">In-app buy clicks by platform</h3>
+      <div class="two-col" id="gum-medium"><div class="muted" style="font-size:0.8rem">Appears after the next sync</div></div>
+      <h3 style="margin: 18px 0 8px; font-size: 0.95rem;">Gumroad products: clicks and sales</h3>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Product</th><th class="n hide-sm">Page views</th><th class="n">Link clicks</th><th class="n">Sales</th><th class="n">Sales from links</th><th class="n">Conversion</th></tr></thead>
+          <tbody id="gum-links-body"><tr><td colspan="6" class="muted" style="text-align:center; padding: 16px;">Appears after the next sync</td></tr></tbody>
+        </table>
+      </div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Link clicks = people who opened a tracked buy link (in-app buttons and other tagged links), counted once per person. Conversion = sales from those links per click. Gumroad's API does not give page views, so that column stays empty for now.</p>
     </div>
 
     <!-- AUDIENCE -->
@@ -869,6 +880,7 @@
       });
       el("sales-source-summary").innerText = sales.length ? "By source: " + Object.keys(bySrc).sort(function(a, b) { return bySrc[b] - bySrc[a]; }).map(function(k) { return k + " " + bySrc[k]; }).join(" · ") : "";
       el("gumroad-count").innerText = (g.products || []).length + " products";
+      renderGumroadLinks(g);
       el("gumroad-table-body").innerHTML = (g.products || []).map(function(p) {
         return "<tr><td>" + esc(p.name) + "</td><td class='n'>" + esc(p.price || "") + "</td><td class='n'>" + (p.sales || 0) + "</td><td class='n'>" + money(p.revenue_usd) + "</td></tr>";
       }).join("");
@@ -946,6 +958,26 @@
           "</td><td class='hide-sm muted'>" + esc(r.note) + "</td></tr>";
       }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + S + "</td><td class='n'>" + money(R) + "</td><td class='hide-sm'></td></tr>";
       el("stores-note").innerText = S + " sold · " + money(R);
+    }
+
+    // ---------- Gumroad buy link clicks ----------
+    function pct(a, b) { return b > 0 ? (a / b * 100).toFixed(1) + "%" : "–"; }
+    function renderGumroadLinks(g) {
+      var u = g.utm || {}, med = u.by_medium || [], prods = u.by_product || [];
+      if (!u.configured) return;
+      var label = { windows: "Windows", linux: "Linux", macos: "macOS", android: "Android" };
+      el("gum-medium").innerHTML = med.length ? med.map(function(m) {
+        return "<div class='mini-card'><h4>" + esc(label[m.medium] || m.medium) + " <span>" + pct(m.sales, m.unique_clicks) + " bought</span></h4>" +
+          "<div class='bar-row'><span class='lbl'>Clicks</span><div class='bar-container'><div class='bar-fill' style='width:100%'></div></div><span class='num'>" + m.unique_clicks + "</span></div>" +
+          "<div class='bar-row'><span class='lbl'>Sales</span><div class='bar-container'><div class='bar-fill' style='background:#34D399;width:" + (m.unique_clicks ? Math.min(100, Math.round(m.sales / m.unique_clicks * 100)) : 0) + "%'></div></div><span class='num'>" + m.sales + "</span></div></div>";
+      }).join("") : "<div class='muted' style='font-size:0.8rem'>No in-app clicks yet.</div>";
+      var sales = {}; (g.products || []).forEach(function(p) { sales[p.id || p.name] = p.sales || 0; });
+      var T = { c: 0, s: 0, a: 0 };
+      el("gum-links-body").innerHTML = prods.length ? prods.map(function(p) {
+        var all = sales[p.id] || 0; T.c += p.unique_clicks; T.s += all; T.a += p.app_sales;
+        return "<tr><td><strong>" + esc(p.name) + "</strong></td><td class='n hide-sm muted'>–</td><td class='n'>" + p.unique_clicks + "</td><td class='n'>" + all + "</td><td class='n'>" + p.app_sales + "</td><td class='n'>" + pct(p.app_sales, p.unique_clicks) + "</td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n hide-sm'></td><td class='n'>" + T.c + "</td><td class='n'>" + T.s + "</td><td class='n'>" + T.a + "</td><td class='n'>" + pct(T.a, T.c) + "</td></tr>"
+        : "<tr><td colspan='6' class='muted' style='text-align:center; padding: 16px;'>No link clicks yet.</td></tr>";
     }
 
     // ---------- stability ----------
