@@ -431,6 +431,21 @@
       </div>
     </div>
 
+    <!-- SALES BY STORE (18 Dec 2026) -->
+    <div class="panel" style="border-color: rgba(168, 85, 247, 0.30);">
+      <div class="panel-header">
+        <h2 class="panel-title">Sales by store</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="stores-note">All time</span></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Store</th><th class="n">Sales</th><th class="n">Money made</th><th class="hide-sm">Notes</th></tr></thead>
+          <tbody id="stores-body"><tr><td colspan="4" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">All time, in US dollars. itch.io and Amazon figures come straight from each store. Money in other currencies is listed in the notes, not added to the total.</p>
+    </div>
+
     <!-- APPS AT A GLANCE -->
     <div class="panel">
       <div class="panel-header">
@@ -449,14 +464,16 @@
               <th class="n">GitHub Linux</th>
               <th class="n">Snap</th>
               <th class="n">Total reach</th>
+              <th class="n">itch.io sold</th>
+              <th class="n">Amazon sold</th>
               <th class="n">PRO sold</th>
               <th class="n">Revenue</th>
             </tr>
           </thead>
-          <tbody id="glance-body"><tr><td colspan="8" class="muted" style="text-align:center; padding: 20px;">Loading…</td></tr></tbody>
+          <tbody id="glance-body"><tr><td colspan="10" class="muted" style="text-align:center; padding: 20px;">Loading…</td></tr></tbody>
         </table>
       </div>
-      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">MS Store = device installs · GitHub = installer/archive downloads (includes test and winget validation downloads) · Snap = active installs on the latest day.</p>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">MS Store = device installs · GitHub = installer/archive downloads (includes test and winget validation downloads) · Snap = active installs on the latest day. itch.io and Amazon = Android sales, also counted in PRO sold and Revenue.</p>
     </div>
 
     <!-- PAID APPS -->
@@ -473,6 +490,8 @@
               <th class="n">Store sales</th>
               <th class="n">Store installs</th>
               <th class="n">Gumroad sales</th>
+              <th class="n">itch.io sales</th>
+              <th class="n">Amazon sales</th>
               <th class="n">GitHub Win</th>
               <th class="n">GitHub Linux</th>
               <th class="n">Snap</th>
@@ -480,10 +499,10 @@
               <th class="n">Revenue</th>
             </tr>
           </thead>
-          <tbody id="paid-body"><tr><td colspan="9" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+          <tbody id="paid-body"><tr><td colspan="11" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
         </table>
       </div>
-      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Sold once per app: Store sales are app purchases (not add-ons); Gumroad sales are licence keys. GitHub = installer/package downloads (anyone can download; the app stays locked until bought). Updates = installed copies fetching a new version. Google Play: closed test until production access.</p>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Sold once per app: Store sales are app purchases (not add-ons); Gumroad sales are licence keys. itch.io and Amazon sales are the Android apps. GitHub = installer/package downloads (anyone can download; the app stays locked until bought). Updates = installed copies fetching a new version. Google Play: closed test until production access.</p>
     </div>
 
     <!-- STABILITY -->
@@ -622,6 +641,8 @@
       <a href="https://snapcraft.io/snaps" target="_blank">Snapcraft &nearr;</a>
       <a href="https://gumroad.com/dashboard" target="_blank">Gumroad &nearr;</a>
       <a href="https://play.google.com/console" target="_blank">Play Console &nearr;</a>
+      <a href="https://itch.io/dashboard" target="_blank">itch.io &nearr;</a>
+      <a href="https://developer.amazon.com/apps-and-games/console/apps/list.html" target="_blank">Amazon Appstore &nearr;</a>
       <a href="https://sc-software.goatcounter.com" target="_blank">GoatCounter &nearr;</a>
       <a href="https://github.com/sc-software-tools/sc-utility-suite-dist/releases" target="_blank">GitHub Releases &nearr;</a>
     </div>
@@ -802,10 +823,13 @@
       // Top cards (upgrades, money, stability)
       var gSales = g.total_sales || 0, gRev = g.total_revenue_usd || 0;   // Gumroad totals already include the paid apps' keys
       var pSold = 0, pRev = 0; (data.paid_apps || []).forEach(function(p) { pSold += p.store_sales || 0; pRev += Number(p.store_revenue_usd || 0); });
-      el("metric-top-upgrades").innerText = sold + pSold + gSales;
-      el("metric-top-upgrades-sub").innerText = "Store add-ons (" + sold + ") + Store paid apps (" + pSold + ") + Gumroad (" + gSales + ")";
-      el("metric-top-revenue").innerText = money(rev + pRev + gRev);
-      el("metric-top-revenue-sub").innerText = "Store (" + money(rev + pRev) + ") + Gumroad (" + money(gRev) + ")";
+      var it = data.itch || {}, am = data.amazon || {};
+      var iSales = it.total_purchases || 0, iRev = Number(it.revenue_usd || 0), aSales = am.total_units || 0, aRev = Number(am.revenue_usd || 0);
+      el("metric-top-upgrades").innerText = sold + pSold + gSales + iSales + aSales;
+      el("metric-top-upgrades-sub").innerText = "Store (" + (sold + pSold) + ") + Gumroad (" + gSales + ") + itch.io (" + iSales + ") + Amazon (" + aSales + ")";
+      el("metric-top-revenue").innerText = money(rev + pRev + gRev + iRev + aRev);
+      el("metric-top-revenue-sub").innerText = "Store (" + money(rev + pRev) + ") + Gumroad (" + money(gRev) + ") + itch.io (" + money(iRev) + ") + Amazon (" + money(aRev) + ")";
+      renderStores(data, sold + pSold, rev + pRev, gSales, gRev);
       renderStability(data);
       renderReach(data);
 
@@ -877,6 +901,53 @@
       renderOverview();
     }
 
+    // ---------- sales by store (itch.io and Amazon added 18 Dec 2026) ----------
+    var CUR_SIGN = { USD: "$", GBP: "\u00A3", EUR: "\u20AC", JPY: "\u00A5" };
+    function otherMoney(map, cents) {   // non-USD amounts as text, never added to the USD totals
+      return Object.keys(map || {}).filter(function(c) { return c !== "USD" && map[c]; }).map(function(c) {
+        var v = Number(map[c]) / (cents ? 100 : 1); return (CUR_SIGN[c] || c + " ") + v.toFixed(2);
+      }).join(" + ");
+    }
+    // Android sales per dashboard app name: { itch: {name: {sold, rev}}, amazon: {...} }
+    function androidSales(data) {
+      var out = { itch: {}, amazon: {} };
+      ((data.itch || {}).games || []).forEach(function(g) {
+        if (!g.app) return; var e = out.itch[g.app] = out.itch[g.app] || { sold: 0, rev: 0 };
+        e.sold += g.purchases || 0; e.rev += Number(((g.earnings || {}).USD) || 0) / 100;
+      });
+      ((data.amazon || {}).apps || []).forEach(function(a) {
+        var e = out.amazon[a.name] = out.amazon[a.name] || { sold: 0, rev: 0 };
+        e.sold += a.units || 0; e.rev += Number(a.revenue_usd || 0);
+      });
+      return out;
+    }
+    function storeLive(data, key) { var s = data[key] || {}; return key === "amazon" ? !!(s.configured && s.live) : !!s.configured; }
+    function soldCell(live, n) { return live ? String(n) : "<span class='muted' title='Not live yet'>–</span>"; }
+    function renderStores(data, msSold, msRev, gSales, gRev) {
+      var it = data.itch || {}, am = data.amazon || {};
+      var itNote = !it.configured ? "Waiting for the first sync" : (it.total_downloads || 0) + " downloads · " + (it.total_views || 0) + " page views";
+      var itOther = otherMoney(it.earnings, true); if (itOther) itNote += " · plus " + itOther;
+      if (it.error) itNote += " · last sync failed, showing the last known figures";
+      var amNote = !am.configured ? "Waiting for the first sync" : (am.live ? "Monthly sales reports" : "Not live yet, no sales reports");
+      var amOther = otherMoney(am.sales, false); if (amOther) amNote += " · plus " + amOther;
+      if (am.error) amNote += " · last sync had a problem";
+      var rows = [
+        { name: "Microsoft Store", live: true, sold: msSold, rev: msRev, note: "Add-ons and paid apps" },
+        { name: "Gumroad", live: true, sold: gSales, rev: gRev, note: "Licence keys" },
+        { name: "itch.io", live: !!it.configured, sold: it.total_purchases || 0, rev: Number(it.revenue_usd || 0), note: itNote },
+        { name: "Amazon Appstore", live: storeLive(data, "amazon"), sold: am.total_units || 0, rev: Number(am.revenue_usd || 0), note: amNote },
+        { name: "Google Play", live: false, sold: 0, rev: 0, note: "Closed testing, no sales yet" }
+      ];
+      var S = 0, R = 0;
+      el("stores-body").innerHTML = rows.map(function(r) {
+        S += r.sold; R += r.rev;
+        var quiet = !r.live && !r.sold;
+        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + (quiet ? "<span class='muted'>–</span>" : r.sold) + "</td><td class='n'>" + (quiet ? "<span class='muted'>–</span>" : money(r.rev)) +
+          "</td><td class='hide-sm muted'>" + esc(r.note) + "</td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + S + "</td><td class='n'>" + money(R) + "</td><td class='hide-sm'></td></tr>";
+      el("stores-note").innerText = S + " sold · " + money(R);
+    }
+
     // ---------- stability ----------
     function renderReach(data) {
       var cf = data.cloudflare || {}, ch = data.chocolatey || {};
@@ -931,20 +1002,22 @@
       var byName = {}; (data.paid_apps || []).forEach(function(p) { byName[p.name] = p; });
       var snaps = {}; (snap.snaps || []).forEach(function(s) { snaps[s.name] = s.installs || 0; });
       var gum = {}; (g.products || []).forEach(function(p) { gum[p.name] = p; });
-      var T = { ss: 0, si: 0, gs: 0, win: 0, linux: 0, snap: 0, upd: 0, rev: 0 };
+      var andr = androidSales(data), itLive = storeLive(data, "itch"), amLive = storeLive(data, "amazon");
+      var T = { ss: 0, si: 0, gs: 0, is: 0, as: 0, win: 0, linux: 0, snap: 0, upd: 0, rev: 0 };
       var rows = PAID_ORDER.map(function(name) {
         var p = byName[name] || {}, gp = gum["SC " + name] || {}, gh = ghByApp[name] || { win: 0, linux: 0 };
-        var r = { name: name, ss: p.store_sales || 0, si: p.store_installs || 0, gs: gp.sales || 0, win: gh.win, linux: gh.linux, snap: snaps[name] || 0,
-                  upd: paidUpdates[name] || 0, rev: Number(p.store_revenue_usd || 0) + Number(gp.revenue_usd || 0) };
+        var ia = andr.itch[name] || { sold: 0, rev: 0 }, aa = andr.amazon[name] || { sold: 0, rev: 0 };
+        var r = { name: name, ss: p.store_sales || 0, si: p.store_installs || 0, gs: gp.sales || 0, is: ia.sold, as: aa.sold, win: gh.win, linux: gh.linux, snap: snaps[name] || 0,
+                  upd: paidUpdates[name] || 0, rev: Number(p.store_revenue_usd || 0) + Number(gp.revenue_usd || 0) + ia.rev + aa.rev };
         Object.keys(T).forEach(function(k) { T[k] += r[k]; });
         return r;
       });
       el("paid-body").innerHTML = rows.map(function(r) {
-        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.ss + "</td><td class='n'>" + r.si + "</td><td class='n'>" + r.gs + "</td><td class='n'>" + r.win +
+        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.ss + "</td><td class='n'>" + r.si + "</td><td class='n'>" + r.gs + "</td><td class='n'>" + soldCell(itLive || r.is, r.is) + "</td><td class='n'>" + soldCell(amLive || r.as, r.as) + "</td><td class='n'>" + r.win +
           "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'>" + r.upd + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
-      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.ss + "</td><td class='n'>" + T.si + "</td><td class='n'>" + T.gs + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux +
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.ss + "</td><td class='n'>" + T.si + "</td><td class='n'>" + T.gs + "</td><td class='n'>" + soldCell(itLive || T.is, T.is) + "</td><td class='n'>" + soldCell(amLive || T.as, T.as) + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux +
         "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.upd + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
-      el("paid-note").innerText = (T.ss + T.gs) + " sold · " + money(T.rev);
+      el("paid-note").innerText = (T.ss + T.gs + T.is + T.as) + " sold · " + money(T.rev);
       return T;
     }
 
@@ -958,19 +1031,21 @@
         var app = APP_ORDER.filter(function(n) { return p.name.indexOf(n) === 0 || p.name.indexOf("SC " + n) === 0; })[0];
         if (app) { sold[app] = (sold[app] || 0) + (p.sales || 0); rev[app] = (rev[app] || 0) + Number(p.revenue_usd || 0); }
       });
-      var T = { store: 0, win: 0, linux: 0, snap: 0, reach: 0, sold: 0, rev: 0 };
+      var andr = androidSales(data), itLive = storeLive(data, "itch"), amLive = storeLive(data, "amazon");
+      var T = { store: 0, win: 0, linux: 0, snap: 0, reach: 0, itch: 0, amz: 0, sold: 0, rev: 0 };
       var rows = APP_ORDER.map(function(name) {
-        var gh = ghByApp[name] || { win: 0, linux: 0 };
-        var r = { name: name, store: store[name] || 0, win: gh.win, linux: gh.linux, snap: snaps[name] || 0, sold: sold[name] || 0, rev: rev[name] || 0 };
+        var gh = ghByApp[name] || { win: 0, linux: 0 }, ia = andr.itch[name] || { sold: 0, rev: 0 }, aa = andr.amazon[name] || { sold: 0, rev: 0 };
+        var r = { name: name, store: store[name] || 0, win: gh.win, linux: gh.linux, snap: snaps[name] || 0, itch: ia.sold, amz: aa.sold,
+                  sold: (sold[name] || 0) + ia.sold + aa.sold, rev: (rev[name] || 0) + ia.rev + aa.rev };
         r.reach = r.store + r.win + r.linux + r.snap;
-        ["store", "win", "linux", "snap", "reach", "sold", "rev"].forEach(function(k) { T[k] += r[k]; });
+        ["store", "win", "linux", "snap", "reach", "itch", "amz", "sold", "rev"].forEach(function(k) { T[k] += r[k]; });
         return r;
       }).sort(function(a, b) { return b.reach - a.reach; });
       var max = Math.max.apply(null, rows.map(function(r) { return r.reach; }).concat([1]));
       el("glance-body").innerHTML = rows.map(function(r) {
         return "<tr><td><strong>" + esc(r.name) + "</strong><div class='bar-container' style='margin-top:5px; max-width:160px'><div class='bar-fill' style='width:" + Math.round(r.reach / max * 100) + "%'></div></div></td>" +
-          "<td class='n'>" + r.store + "</td><td class='n'>" + r.win + "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'><strong>" + r.reach + "</strong></td><td class='n'>" + r.sold + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
-      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.store + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux + "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.reach + "</td><td class='n'>" + T.sold + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
+          "<td class='n'>" + r.store + "</td><td class='n'>" + r.win + "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'><strong>" + r.reach + "</strong></td><td class='n'>" + soldCell(itLive || r.itch, r.itch) + "</td><td class='n'>" + soldCell(amLive || r.amz, r.amz) + "</td><td class='n'>" + r.sold + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.store + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux + "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.reach + "</td><td class='n'>" + soldCell(itLive || T.itch, T.itch) + "</td><td class='n'>" + soldCell(amLive || T.amz, T.amz) + "</td><td class='n'>" + T.sold + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
 
       var parts = [["Microsoft Store", T.store, "#38BDF8"], ["GitHub Windows", T.win, "#818CF8"], ["GitHub Linux", T.linux, "#F59E0B"], ["Snap Store", T.snap, "#F472B6"]];
       el("mix-bar").innerHTML = parts.map(function(p) { return "<div style='width:" + (T.reach ? p[1] / T.reach * 100 : 0) + "%; background:" + p[2] + "' title='" + p[0] + ": " + p[1] + "'></div>"; }).join("");
