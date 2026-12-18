@@ -2,7 +2,7 @@
  "name": "SC Software",
  "family": "home",
  "url": "https://scsoftwarehq.com/",
- "v": "5",
+ "v": "6",
  "favicon_svg": "favicon.svg",
  "favicon_png": "favicon-32.png",
  "logo": "favicon.svg",
@@ -20,6 +20,10 @@
   [
    "Jira apps",
    "https://suite.scsoftwarehq.com/"
+  ],
+  [
+   "Quibbo",
+   "{base}quibbo/"
   ],
   [
    "Privacy",
@@ -41,6 +45,10 @@
     [
      "Jira apps",
      "https://suite.scsoftwarehq.com/"
+    ],
+    [
+     "Quibbo",
+     "{base}quibbo/"
     ]
    ]
   },
@@ -99,8 +107,18 @@
    "home": true,
    "content": "home.html",
    "title": "SC Software: apps, games and Jira tools",
-   "desc": "SC Software makes offline apps for Windows, Linux and Android, mobile games, and apps for Jira Cloud.",
+   "desc": "SC Software makes offline apps for Windows, Linux and Android, Quibbo, a private AI assistant for Android, mobile games, and apps for Jira Cloud.",
    "body_class": "home"
+  },
+  {
+   "out": "quibbo/index.html",
+   "path": "quibbo/",
+   "kind": "page",
+   "base": "../",
+   "content": "quibbo.html",
+   "title": "Quibbo: private AI assistant for Android | SC Software",
+   "desc": "Quibbo is an AI assistant whose AI runs on your phone. It handles notifications, spots scam texts and gets everyday jobs done through your apps. No account, no adverts, no tracking.",
+   "body_class": "qb"
   },
   {
    "out": "privacy/index.html",

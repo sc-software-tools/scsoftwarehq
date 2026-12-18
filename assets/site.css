@@ -18,7 +18,8 @@
 .hq-hero .lead { margin: var(--sp-2) auto 0; }
 .hq-hero .trust { justify-content: center; }
 .hq-panels-section { padding-top: var(--sp-2); }
-.hq-panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.hq-panels { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+@media (max-width: 1280px) and (min-width: 961px) { .hq-panels { grid-template-columns: repeat(2, 1fr); } }
 .hq-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 16px; padding: var(--sp-3) var(--sp-2) var(--sp-2); border-radius: calc(var(--radius) + 4px); text-decoration: none;
   background: linear-gradient(165deg, rgba(var(--app), .16), transparent 50%), color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line-2); backdrop-filter: blur(10px);
   transition: transform .25s, box-shadow .25s, border-color .25s; }
@@ -66,3 +67,15 @@
 }
 /* Phones: the three ticks stack as one centred block with the ticks lined up, rather than each line centred on its own. */
 @media (max-width: 700px) { .hq-hero .trust { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; } }
+
+/* Quibbo (panel on the home page, and its own page at /quibbo/). */
+.hq-icons--qb img { width: 100%; max-width: 312px; height: auto; border-radius: 12px; }
+.qb-hero__shot { display: flex; justify-content: center; }
+.qb-hero__shot img { width: min(100%, 320px); height: auto; border-radius: 28px; border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(236, 72, 153, .18); }
+.qb-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.qb-shots figure { margin: 0; text-align: center; }
+.qb-shots img { display: block; margin-inline: auto; width: 100%; max-width: 300px; height: auto; border-radius: 24px; border: 1px solid var(--line-2); }
+.qb-shots figcaption { margin-top: 12px; color: var(--muted); font-size: 15px; }
+.qb-variety { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line-2); }
+.qb-note { margin-top: var(--sp-2); color: var(--muted); max-width: 70ch; }
+@media (max-width: 760px) { .qb-shots { grid-template-columns: 1fr; } }
