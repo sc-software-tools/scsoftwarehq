@@ -194,6 +194,39 @@
       margin-top: 6px;
     }
 
+    /* Top stats: headline + funnel + health strip */
+    .kpi { background: #242428; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-bottom: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); overflow: hidden; }
+    .kpi-hero { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 0; padding: 26px 28px 22px; background: linear-gradient(135deg, rgba(168,85,247,0.10), rgba(52,211,153,0.08)); }
+    .kpi-divider { background: rgba(255,255,255,0.08); }
+    .kpi-big { padding: 0 24px; }
+    .kpi-big:first-child { padding-left: 0; }
+    .kpi-big-label { font-size: 0.78rem; color: #A1A1AA; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    .kpi-big-val { font-size: 3.4rem; font-weight: 800; line-height: 1.05; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+    .kpi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kpi-chip { font-size: 0.74rem; color: #D4D4D8; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .kpi-chip b { color: #FFFFFF; font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-chip.zero { opacity: 0.45; }
+    .kpi-funnel { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding: 18px 28px; gap: 10px; }
+    .kpi-step-label { font-size: 0.72rem; color: #A1A1AA; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .kpi-step-label .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .kpi-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .kpi-step-val { font-size: 1.9rem; font-weight: 700; color: #FFFFFF; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-step-sub { font-size: 0.72rem; color: #71717A; }
+    .kpi-arrow { color: #52525B; font-size: 1.8rem; line-height: 1; padding: 0 4px; }
+    .kpi-health { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; border-top: 1px solid rgba(255,255,255,0.06); padding: 12px 28px; background: rgba(0,0,0,0.15); font-size: 0.8rem; }
+    .kpi-health-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; font-size: 0.72rem; }
+    .kpi-health-val { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .kpi-health-sub { color: #71717A; }
+    @media (max-width: 760px) {
+      .kpi-hero { grid-template-columns: 1fr; padding: 20px; }
+      .kpi-divider { height: 1px; margin: 16px 0; }
+      .kpi-big { padding: 0; }
+      .kpi-big-val { font-size: 2.6rem; }
+      .kpi-funnel { grid-template-columns: 1fr; padding: 16px 20px; }
+      .kpi-arrow { display: none; }
+      .kpi-health { padding: 12px 20px; }
+    }
+
     .badge-live {
       display: inline-flex;
       align-items: center;
@@ -403,39 +436,47 @@
     </div>
 
     <!-- GRAND TOTALS -->
-    <div class="headline-grid">
-      <!-- Order by importance (owner, 20 Dec 2026): sales, money, then the funnel (visits, confirmed installs, reach), then stability -->
-      <div class="metric-card" style="border-color: rgba(168, 85, 247, 0.35);">
-        <div class="metric-label" style="color: #C084FC;">Total Sales</div>
-        <div class="metric-val" id="metric-top-upgrades" style="color: #C084FC;">0</div>
-        <div class="metric-sub" id="metric-top-upgrades-sub">Store Add-ons (0) + Gumroad (0)</div>
+    <!-- TOP STATS (redesigned 20 Dec 2026, owner): sales and money as the headline, then the funnel
+         visits -> confirmed installs -> total reach, then stability as a health strip. Everything visible, no carousel. -->
+    <section class="kpi">
+      <div class="kpi-hero">
+        <div class="kpi-big">
+          <div class="kpi-big-label">Sales</div>
+          <div class="kpi-big-val" id="metric-top-upgrades" style="color:#C084FC">0</div>
+          <div class="kpi-chips" id="metric-top-upgrades-sub"></div>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-big">
+          <div class="kpi-big-label">Money made</div>
+          <div class="kpi-big-val" id="metric-top-revenue" style="color:#34D399">$0.00</div>
+          <div class="kpi-chips" id="metric-top-revenue-sub"></div>
+        </div>
       </div>
-      <div class="metric-card" style="border-color: rgba(52, 211, 153, 0.35);">
-        <div class="metric-label" style="color: #34D399;">Total Money Made</div>
-        <div class="metric-val" id="metric-top-revenue" style="color: #34D399;">$0.00</div>
-        <div class="metric-sub" id="metric-top-revenue-sub">Gross USD (Store + Gumroad)</div>
+      <div class="kpi-funnel">
+        <div class="kpi-step">
+          <div class="kpi-step-label"><span class="kpi-dot" style="background:#60A5FA"></span>Website visits <span class="muted">30 days</span></div>
+          <div class="kpi-step-val" id="metric-top-visits">--</div>
+          <div class="kpi-step-sub" id="metric-top-visits-sub">All SC sites, from Cloudflare</div>
+        </div>
+        <div class="kpi-arrow" aria-hidden="true">&rsaquo;</div>
+        <div class="kpi-step">
+          <div class="kpi-step-label"><span class="kpi-dot" style="background:#2DD4BF"></span>Confirmed installs</div>
+          <div class="kpi-step-val" id="metric-real-users">--</div>
+          <div class="kpi-step-sub" id="metric-real-users-sub">Store + Snap, counted per app</div>
+        </div>
+        <div class="kpi-arrow" aria-hidden="true">&rsaquo;</div>
+        <div class="kpi-step">
+          <div class="kpi-step-label"><span class="kpi-dot" style="background:#38BDF8"></span>Total reach</div>
+          <div class="kpi-step-val" id="metric-combined-installs">--</div>
+          <div class="kpi-step-sub" id="metric-combined-sub">GitHub + Store + Snap</div>
+        </div>
       </div>
-      <div class="metric-card" style="border-color: rgba(96, 165, 250, 0.35);">
-        <div class="metric-label" style="color: #60A5FA;">Website Visits (30 days)</div>
-        <div class="metric-val" id="metric-top-visits" style="color: #60A5FA;">--</div>
-        <div class="metric-sub" id="metric-top-visits-sub">All SC sites, from Cloudflare</div>
+      <div class="kpi-health">
+        <span class="kpi-health-label" id="metric-stability-label" style="color:#4ADE80">Stability (Microsoft Store)</span>
+        <span class="kpi-health-val" id="metric-top-stability" style="color:#4ADE80">--</span>
+        <span class="kpi-health-sub" id="metric-top-crashes">crashes and hangs per 100 installs</span>
       </div>
-      <div class="metric-card" style="border-color: rgba(45, 212, 191, 0.35);">
-        <div class="metric-label" style="color: #2DD4BF;">Confirmed Installs</div>
-        <div class="metric-val" id="metric-real-users" style="color: #2DD4BF;">--</div>
-        <div class="metric-sub" id="metric-real-users-sub">Store + Snap, counted per app</div>
-      </div>
-      <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.35);">
-        <div class="metric-label" style="color: #38BDF8;">Total Ecosystem Installs</div>
-        <div class="metric-val" id="metric-combined-installs" style="color: #38BDF8;">--</div>
-        <div class="metric-sub" id="metric-combined-sub">GitHub + Store + Snap</div>
-      </div>
-      <div class="metric-card" style="border-color: rgba(34, 197, 94, 0.35);">
-        <div class="metric-label" id="metric-stability-label" style="color: #4ADE80;">Stability (Microsoft Store)</div>
-        <div class="metric-val" id="metric-top-stability" style="color: #4ADE80;">--</div>
-        <div class="metric-sub" id="metric-top-crashes">crashes and hangs per 100 installs</div>
-      </div>
-    </div>
+    </section>
 
     <!-- SALES BY STORE (18 Dec 2026) -->
     <div class="panel" style="border-color: rgba(168, 85, 247, 0.30);">
@@ -843,9 +884,10 @@
       var it = data.itch || {}, am = data.amazon || {};
       var iSales = it.total_purchases || 0, iRev = Number(it.revenue_usd || 0), aSales = am.total_units || 0, aRev = Number(am.revenue_usd || 0);
       el("metric-top-upgrades").innerText = sold + pSold + gSales + iSales + aSales;
-      el("metric-top-upgrades-sub").innerText = "Store (" + (sold + pSold) + ") + Gumroad (" + gSales + ") + itch.io (" + iSales + ") + Amazon (" + aSales + ")";
+      var chip = function(name, v, isZero) { return "<span class='kpi-chip" + (isZero ? " zero" : "") + "'>" + esc(name) + "<b>" + esc(String(v)) + "</b></span>"; };
+      el("metric-top-upgrades-sub").innerHTML = chip("Microsoft Store", sold + pSold, !(sold + pSold)) + chip("Gumroad", gSales, !gSales) + chip("itch.io", iSales, !iSales) + chip("Amazon", aSales, !aSales);
       el("metric-top-revenue").innerText = money(rev + pRev + gRev + iRev + aRev);
-      el("metric-top-revenue-sub").innerText = "Store (" + money(rev + pRev) + ") + Gumroad (" + money(gRev) + ") + itch.io (" + money(iRev) + ") + Amazon (" + money(aRev) + ")";
+      el("metric-top-revenue-sub").innerHTML = chip("Microsoft Store", money(rev + pRev), !(rev + pRev)) + chip("Gumroad", money(gRev), !gRev) + chip("itch.io", money(iRev), !iRev) + chip("Amazon", money(aRev), !aRev);
       renderStores(data, sold + pSold, rev + pRev, gSales, gRev);
       renderStability(data);
       renderReach(data);
