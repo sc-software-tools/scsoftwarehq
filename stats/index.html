@@ -400,7 +400,17 @@
     .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .link-row a { font-size: 0.8rem; color: #D4D4D8; text-decoration: none; background: #19191D; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 12px; }
     .link-row a:hover { border-color: rgba(56,189,248,0.5); color: #FFFFFF; }
-    @media (max-width: 640px) { .stat-table th, .stat-table td { padding: 8px 6px; font-size: 0.76rem; } .hide-sm { display: none; } }
+    /* Visual tidy (20 Dec 2026): quieter zeros, tighter rows, no wrapping names or headers on desktop */
+    .stat-table th, .stat-table td { padding: 10px 14px; }
+    .stat-table th { font-size: 0.7rem; letter-spacing: 0.5px; white-space: nowrap; }
+    .stat-table td:first-child { white-space: nowrap; }
+    .stat-table tbody tr:hover td { background: rgba(255,255,255,0.025); }
+    .stat-table td.zero, .stat-table td.zero strong { color: #52525B; font-weight: 400; }
+    .stat-table td.lowsample, .stat-table td.lowsample strong { color: #71717A !important; font-weight: 400; }
+    .panel { padding: 22px 24px; margin-bottom: 28px; }
+    .panel-sub, .panel p.panel-sub { line-height: 1.5; }
+    .table-wrap, .panel { overflow-x: auto; }
+    @media (max-width: 640px) { .stat-table th, .stat-table td { padding: 8px 6px; font-size: 0.76rem; } .stat-table th { white-space: normal; } .hide-sm { display: none; } }
   </style>
 <link rel="stylesheet" href="/assets/stats/mobile.css?v=2">
 <!-- Cloudflare Web Analytics: cookieless, no personal data --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d86223512b7c4da28629d92f74abe2d7"}'></script>
@@ -564,7 +574,7 @@
           <tbody id="stab-body"><tr><td colspan="6" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
         </table>
       </div>
-      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">From Windows error reporting on Microsoft Store installs (crashes and "not responding" hangs), all time. Direct downloads, Snap and Linux report nothing, so their crashes are not counted here. Per 100 installs is a rough guide; Partner Center's own crash rate uses only opted-in devices.</p>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">From Windows error reporting on Microsoft Store installs (crashes and "not responding" hangs), all time. Direct downloads, Snap and Linux report nothing, so their crashes are not counted here. * marks apps with fewer than 20 installs, too few to rate fairly, so they are greyed. Per 100 installs is a rough guide; Partner Center's own crash rate uses only opted-in devices.</p>
       <h3 style="margin: 18px 0 8px; font-size: 0.95rem;">Android (Google Play)</h3>
       <div style="overflow-x: auto;">
         <table class="stat-table">
@@ -748,6 +758,13 @@
 
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function money(v) { return "$" + Number(v || 0).toFixed(2); }
+    // Grey out empty number cells (0, $0.00, 0.0, –) so the real numbers stand out. Totals rows keep full weight.
+    function dimZeros() {
+      document.querySelectorAll(".stat-table tbody tr:not(.total) td.n").forEach(function(td) {
+        var v = td.textContent.trim();
+        td.classList.toggle("zero", /^(0|0\.0|\$0\.00|–|-|0\.00%)$/.test(v));
+      });
+    }
     function el(id) { return document.getElementById(id); }
     function resolveCountryName(code, fallback) {
       if (!code || code.length !== 2) return fallback || code || "Global";
@@ -891,6 +908,7 @@
       renderStores(data, sold + pSold, rev + pRev, gSales, gRev);
       renderStability(data);
       renderReach(data);
+      setTimeout(dimZeros, 0);
 
       // Sales
       // Where a sale came from. In-app buy links (1.2.2+) carry utm_source=app, utm_medium=<os> and
@@ -1057,16 +1075,24 @@
       rows.sort(function(a, b) { return (b.c + b.h) - (a.c + a.h) || b.inst - a.inst; });
       function rate(f, i) { return i > 0 ? (f / i * 100) : 0; }
       function colour(x) { return x >= 5 ? "#F87171" : x >= 1 ? "#FBBF24" : "#4ADE80"; }
+      var MIN_SAMPLE = 20; // under 20 installs one crash swings the rate to 100+, so it is shown grey, not red
       el("stab-body").innerHTML = rows.map(function(r) {
-        var x = rate(r.c + r.h, r.inst);
+        var x = rate(r.c + r.h, r.inst), low = r.inst > 0 && r.inst < MIN_SAMPLE;
         return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.inst + "</td><td class='n'>" + r.c + "</td><td class='n'>" + r.h +
-          "</td><td class='n' style='color:" + colour(x) + "'><strong>" + (r.inst ? x.toFixed(1) : "–") + "</strong></td><td class='hide-sm'><a target='_blank' rel='noopener' style='color:#38BDF8;text-decoration:none' href='https://partner.microsoft.com/dashboard/insights/analytics/store/health?productId=" + esc(r.id) + "'>Partner Center &nearr;</a></td></tr>";
+          "</td><td class='n" + (low ? " lowsample" : "") + "' style='color:" + (low ? "#71717A" : colour(x)) + "' title='" + (low ? "Fewer than " + MIN_SAMPLE + " installs: too few to rate" : "") + "'><strong style='color:inherit'>" + (r.inst ? x.toFixed(1) + (low ? "*" : "") : "–") + "</strong></td><td class='hide-sm'><a target='_blank' rel='noopener' style='color:#38BDF8;text-decoration:none' href='https://partner.microsoft.com/dashboard/insights/analytics/store/health?productId=" + esc(r.id) + "'>Partner Center &nearr;</a></td></tr>";
       }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + I + "</td><td class='n'>" + C + "</td><td class='n'>" + H + "</td><td class='n'>" + rate(C + H, I).toFixed(1) + "</td><td class='hide-sm'></td></tr>";
-      var t = rate(C + H, I);
+      // Headline is rated on the LAST 30 DAYS (crashes_30d/hangs_30d from the sync): the all-time total only grows,
+      // so it would stay red long after a fix ships. Falls back to all-time until the first sync with the 30-day fields.
+      var C30 = 0, H30 = 0, has30 = false;
+      (data.apps || []).concat(data.paid_apps || []).forEach(function(a) { if (a.crashes_30d != null) { has30 = true; C30 += a.crashes_30d; H30 += a.hangs_30d || 0; } });
+      var t = has30 ? rate(C30 + H30, I) : rate(C + H, I);
+      el("metric-stability-label").innerText = has30 ? "Stability · last 30 days" : "Stability (Microsoft Store)";
       el("metric-top-stability").innerText = I ? t.toFixed(1) : "--";
       el("metric-top-stability").style.color = colour(t);
       el("metric-stability-label").style.color = colour(t);
-      el("metric-top-crashes").innerText = C + " crashes · " + H + " hangs per " + I + " Store installs (per 100)";
+      el("metric-top-crashes").innerText = has30
+        ? ("per 100 Store installs: " + C30 + " crashes and " + H30 + " hangs in 30 days across " + I + " installs (all time " + C + " and " + H + "). Green under 1, amber 1 to 5, red 5+")
+        : (C + " crashes · " + H + " hangs per " + I + " Store installs (per 100)");
       var play = (data.play || {}).apps || [];
       play.sort(function(a, b) { return (b.crashes + b.anrs) - (a.crashes + a.anrs) || String(a.name).localeCompare(String(b.name)); });
       function pr(x) { return x == null ? "–" : x.toFixed(2) + "%"; }
@@ -1141,6 +1167,7 @@
       // our own test and winget-validation downloads, so they are left out of this one.
       el("metric-real-users").innerText = storeAll + snapTotal;
       el("metric-real-users-sub").innerText = "Store (" + storeAll + ") + Snap (" + snapTotal + "), per app";
+      setTimeout(dimZeros, 0);
     }
 
     checkAuth();
