@@ -404,16 +404,7 @@
 
     <!-- GRAND TOTALS -->
     <div class="headline-grid">
-      <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.35);">
-        <div class="metric-label" style="color: #38BDF8;">Total Ecosystem Installs</div>
-        <div class="metric-val" id="metric-combined-installs" style="color: #38BDF8;">--</div>
-        <div class="metric-sub" id="metric-combined-sub">GitHub + Store + Snap</div>
-      </div>
-      <div class="metric-card" style="border-color: rgba(45, 212, 191, 0.35);">
-        <div class="metric-label" style="color: #2DD4BF;">Confirmed Installs</div>
-        <div class="metric-val" id="metric-real-users" style="color: #2DD4BF;">--</div>
-        <div class="metric-sub" id="metric-real-users-sub">Store + Snap, counted per app</div>
-      </div>
+      <!-- Order by importance (owner, 20 Dec 2026): sales, money, then the funnel (visits, confirmed installs, reach), then stability -->
       <div class="metric-card" style="border-color: rgba(168, 85, 247, 0.35);">
         <div class="metric-label" style="color: #C084FC;">Total Sales</div>
         <div class="metric-val" id="metric-top-upgrades" style="color: #C084FC;">0</div>
@@ -424,15 +415,25 @@
         <div class="metric-val" id="metric-top-revenue" style="color: #34D399;">$0.00</div>
         <div class="metric-sub" id="metric-top-revenue-sub">Gross USD (Store + Gumroad)</div>
       </div>
-      <div class="metric-card" style="border-color: rgba(34, 197, 94, 0.35);">
-        <div class="metric-label" id="metric-stability-label" style="color: #4ADE80;">Stability (Microsoft Store)</div>
-        <div class="metric-val" id="metric-top-stability" style="color: #4ADE80;">--</div>
-        <div class="metric-sub" id="metric-top-crashes">crashes and hangs per 100 installs</div>
-      </div>
       <div class="metric-card" style="border-color: rgba(96, 165, 250, 0.35);">
         <div class="metric-label" style="color: #60A5FA;">Website Visits (30 days)</div>
         <div class="metric-val" id="metric-top-visits" style="color: #60A5FA;">--</div>
         <div class="metric-sub" id="metric-top-visits-sub">All SC sites, from Cloudflare</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(45, 212, 191, 0.35);">
+        <div class="metric-label" style="color: #2DD4BF;">Confirmed Installs</div>
+        <div class="metric-val" id="metric-real-users" style="color: #2DD4BF;">--</div>
+        <div class="metric-sub" id="metric-real-users-sub">Store + Snap, counted per app</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.35);">
+        <div class="metric-label" style="color: #38BDF8;">Total Ecosystem Installs</div>
+        <div class="metric-val" id="metric-combined-installs" style="color: #38BDF8;">--</div>
+        <div class="metric-sub" id="metric-combined-sub">GitHub + Store + Snap</div>
+      </div>
+      <div class="metric-card" style="border-color: rgba(34, 197, 94, 0.35);">
+        <div class="metric-label" id="metric-stability-label" style="color: #4ADE80;">Stability (Microsoft Store)</div>
+        <div class="metric-val" id="metric-top-stability" style="color: #4ADE80;">--</div>
+        <div class="metric-sub" id="metric-top-crashes">crashes and hangs per 100 installs</div>
       </div>
     </div>
 
