@@ -1009,9 +1009,13 @@
       var amNote = !am.configured ? "Waiting for the first sync" : (am.live ? "Monthly sales reports" : "Not live yet, no sales reports");
       var amOther = otherMoney(am.sales, false); if (amOther) amNote += " · plus " + amOther;
       if (am.error) amNote += " · last sync had a problem";
+      var g = data.gumroad || {}, gNote = "Licence keys";
+      var gOther = otherMoney(g.other_currency_cents, true); if (gOther) gNote += " · plus " + gOther;
+      if (g.error) gNote += " · last sync failed, showing the last known figures";
+      var msNote = "Add-ons and paid apps"; if (data.microsoft_error) msNote += " · last sync failed, showing the last known figures";
       var rows = [
-        { name: "Microsoft Store", live: true, sold: msSold, rev: msRev, note: "Add-ons and paid apps" },
-        { name: "Gumroad", live: true, sold: gSales, rev: gRev, note: "Licence keys" },
+        { name: "Microsoft Store", live: true, sold: msSold, rev: msRev, note: msNote },
+        { name: "Gumroad", live: true, sold: gSales, rev: gRev, note: gNote },
         { name: "itch.io", live: !!it.configured, sold: it.total_purchases || 0, rev: Number(it.revenue_usd || 0), note: itNote },
         { name: "Amazon Appstore", live: storeLive(data, "amazon"), sold: am.total_units || 0, rev: Number(am.revenue_usd || 0), note: amNote },
         { name: "Google Play", live: false, sold: 0, rev: 0, note: "Closed testing, no sales yet" }
