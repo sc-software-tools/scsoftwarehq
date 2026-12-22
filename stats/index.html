@@ -609,6 +609,22 @@
       <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">From the public Chocolatey feed, all approved versions. New versions count once moderators approve them.</p>
     </div>
 
+    <!-- REFERRERS (22 Dec 2026) -->
+    <div class="panel" style="border-color: rgba(56, 189, 248, 0.30);">
+      <div class="panel-header">
+        <h2 class="panel-title">Where visitors come from</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="ref-note">Cloudflare Web Analytics, last 30 days</span></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Share</th><th class="hide-sm" style="width:30%"></th></tr></thead>
+          <tbody id="ref-body"><tr><td colspan="4" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div id="ref-tagged"></div>
+      <p class="panel-sub" id="ref-foot" style="margin: 10px 0 0; font-size: 0.75rem;">Based on the referring site the browser reports when someone lands on any SC site. Direct means no referring site (typed in, bookmarks, apps and many email clients). Clicks between SC sites are not counted as a source.</p>
+    </div>
+
     <!-- SALES -->
     <div class="panel" style="border-color: rgba(52, 211, 153, 0.28);">
       <div class="panel-header">
@@ -1105,9 +1121,39 @@
       } else {
         el("cf-body").innerHTML = "<tr><td colspan='3' class='muted' style='text-align:center; padding: 16px;'>" + (cf.error ? "Cloudflare: " + esc(cf.error) : "Appears after the next sync") + "</td></tr>";
       }
+      renderReferrers(data.referrers || {});
       var pk = (ch.packages || []).slice().sort(function(a, b) { return b.downloads - a.downloads; });
       el("choco-body").innerHTML = pk.length ? pk.map(function(x) { return "<tr><td><strong>" + esc(x.name) + "</strong> <span class='muted' style='font-size:.75rem'>" + esc(x.id) + "</span></td><td class='n'>" + x.downloads + "</td><td class='n'>" + esc(x.latest || "pending") + "</td></tr>"; }).join("") +
         "<tr class='total'><td>Total</td><td class='n'>" + (ch.total || 0) + "</td><td></td></tr>" : "<tr><td colspan='3' class='muted' style='text-align:center; padding: 16px;'>Appears after the next sync</td></tr>";
+    }
+
+    // Visits by referring site (sync: fetch_cloudflare_referrers). Share is of outside visits; SC-to-SC clicks are listed apart.
+    function renderReferrers(rf) {
+      var src = rf.sources || [], other = rf.other || {}, tot = rf.total || 0;
+      if (!src.length) {
+        el("ref-body").innerHTML = "<tr><td colspan='4' class='muted' style='text-align:center; padding: 16px;'>" + (rf.error ? "Cloudflare: " + esc(rf.error) : "Appears after the next sync") + "</td></tr>";
+        return;
+      }
+      var mx = Math.max.apply(null, src.map(function(s) { return s.visits; }).concat([other.visits || 0, 1]));
+      function share(v) { return tot ? (v / tot * 100).toFixed(1) + "%" : "0.0%"; }
+      function row(name, v, title, muted) {
+        return "<tr><td" + (title ? " title='" + esc(title) + "'" : "") + "><strong" + (muted ? " class='muted'" : "") + ">" + esc(name) + "</strong></td><td class='n'>" + v + "</td><td class='n'>" + share(v) +
+          "</td><td class='hide-sm'><div style='height:8px;border-radius:4px;background:#38BDF8;opacity:.75;width:" + Math.max(v ? 2 : 0, Math.round(v / mx * 100)) + "%'></div></td></tr>";
+      }
+      var html = src.map(function(s) { return row(s.source, s.visits, (s.hosts || []).join(", "), false); }).join("");
+      if (other.visits) html += row("Other (" + other.sources + " sites)", other.visits, "", true);
+      html += "<tr class='total'><td>Total</td><td class='n'>" + tot + "</td><td class='n'>100%</td><td class='hide-sm'></td></tr>";
+      var inn = rf.internal || {};
+      html += "<tr><td><span class='muted'>Between SC sites (not in total)</span></td><td class='n'>" + (inn.visits || 0) + "</td><td class='n'>–</td><td class='hide-sm'></td></tr>";
+      el("ref-body").innerHTML = html;
+      el("ref-note").innerText = rf.from + " to " + rf.to;
+      var foot = "Based on the referring site the browser reports when someone lands on any SC site. Direct means no referring site (typed in, bookmarks, apps and many email clients). Hover a source to see its sites.";
+      if (rf.ref_countable === false) foot += " Tagged links (?ref=) cannot be counted: Cloudflare Web Analytics records the page path but not the query string.";
+      if (rf.error) foot += " Last refresh failed, showing the previous numbers.";
+      el("ref-foot").innerText = foot;
+      var tg = rf.tagged || [];
+      el("ref-tagged").innerHTML = rf.ref_countable && tg.length ? "<h3 style='margin: 18px 0 8px; font-size: 0.95rem;'>Tagged links (?ref=)</h3><div style='overflow-x:auto'><table class='stat-table'><thead><tr><th>ref</th><th class='n'>Visits</th></tr></thead><tbody>" +
+        tg.map(function(t) { return "<tr><td><strong>" + esc(t.ref) + "</strong></td><td class='n'>" + t.visits + "</td></tr>"; }).join("") + "</tbody></table></div>" : "";
     }
 
     function renderStability(data) {
