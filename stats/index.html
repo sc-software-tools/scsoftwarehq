@@ -472,13 +472,13 @@
         <div class="kpi-step">
           <div class="kpi-step-label"><span class="kpi-dot" style="background:#2DD4BF"></span>Confirmed installs</div>
           <div class="kpi-step-val" id="metric-real-users">--</div>
-          <div class="kpi-step-sub" id="metric-real-users-sub">Store + Snap, counted per app</div>
+          <div class="kpi-step-sub" id="metric-real-users-sub">Store + Snap weekly active, counted per app</div>
         </div>
         <div class="kpi-arrow" aria-hidden="true">&rsaquo;</div>
         <div class="kpi-step">
           <div class="kpi-step-label"><span class="kpi-dot" style="background:#38BDF8"></span>Total reach</div>
           <div class="kpi-step-val" id="metric-combined-installs">--</div>
-          <div class="kpi-step-sub" id="metric-combined-sub">GitHub + Store + Snap</div>
+          <div class="kpi-step-sub" id="metric-combined-sub">GitHub + Store + Snap weekly active</div>
         </div>
       </div>
       <div class="kpi-health">
@@ -519,7 +519,7 @@
               <th class="n">MS Store</th>
               <th class="n">GitHub Win</th>
               <th class="n">GitHub Linux</th>
-              <th class="n">Snap</th>
+              <th class="n">Snap weekly</th>
               <th class="n">Total reach</th>
               <th class="n">itch.io sold</th>
               <th class="n">Amazon sold</th>
@@ -530,7 +530,7 @@
           <tbody id="glance-body"><tr><td colspan="10" class="muted" style="text-align:center; padding: 20px;">Loading…</td></tr></tbody>
         </table>
       </div>
-      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">MS Store = device installs · GitHub = installer/archive downloads (includes test and winget validation downloads) · Snap = active installs on the latest day. itch.io and Amazon = Android sales, also counted in PRO sold and Revenue.</p>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">MS Store = device installs · GitHub = installer/archive downloads (includes test and winget validation downloads) · Snap weekly = weekly active devices, the 7-day figure the Snapcraft dashboard shows (the latest single day is in the Snap Store section below). itch.io and Amazon = Android sales, also counted in PRO sold and Revenue.</p>
     </div>
 
     <!-- PAID APPS -->
@@ -551,7 +551,7 @@
               <th class="n">Amazon sales</th>
               <th class="n">GitHub Win</th>
               <th class="n">GitHub Linux</th>
-              <th class="n">Snap</th>
+              <th class="n">Snap weekly</th>
               <th class="n">Updates</th>
               <th class="n">Revenue</th>
             </tr>
@@ -696,9 +696,21 @@
         <summary>Snap Store <span class="muted" id="snap-fold-note"></span></summary>
         <div class="fold-body">
           <table class="stat-table">
-            <thead><tr><th>App</th><th>Snap</th><th class="n">Active installs</th><th class="hide-sm">As of</th></tr></thead>
+            <thead><tr><th>App</th><th>Snap</th><th class="n">Weekly active</th><th class="hide-sm">Week to</th><th class="n">Latest day</th><th class="hide-sm">Day</th></tr></thead>
             <tbody id="snap-table-body"></tbody>
           </table>
+          <p class="panel-sub" style="margin: 8px 0 0; font-size: 0.75rem;">Weekly active = devices that had the snap installed and checked in with the Snap Store during the 7 days to the date shown (Snap's weekly_installed_base metric, as on the Snapcraft dashboard). Latest day = devices with it installed on the newest single day Snap has published. Totals and Apps at a Glance use the weekly figure; the Linux distros and Countries panels use the latest day.</p>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary>Update checks (direct downloads) <span class="muted" id="updchk-fold-note"></span></summary>
+        <div class="fold-body">
+          <table class="stat-table">
+            <thead><tr><th>Update feed</th><th class="n">Last 7 days</th><th class="n">Since tracking began</th><th class="n hide-sm">Current release</th></tr></thead>
+            <tbody id="updchk-body"></tbody>
+          </table>
+          <p class="panel-sub" style="margin: 8px 0 0; font-size: 0.75rem;" id="updchk-note"></p>
         </div>
       </details>
     </div>
@@ -766,6 +778,28 @@
       });
     }
     function el(id) { return document.getElementById(id); }
+    // Snap: weekly active devices (Snapcraft dashboard figure) is the main number; the latest single day is secondary.
+    function snapActive(s) { return typeof s.weekly_active === "number" ? s.weekly_active : (s.installs || 0); }
+    function hasWeekly(snap) { return typeof snap.total_weekly_active === "number"; }
+    function snapTotalOf(snap) { return hasWeekly(snap) ? snap.total_weekly_active : (snap.total_installs || 0); }
+    // Update checks: installed direct-download copies fetching update-manifest.json from GitHub.
+    function renderUpdateChecks(data) {
+      var uc = (data.github || {}).update_checks;
+      if (!uc || !uc.feeds) { el("updchk-body").innerHTML = "<tr><td colspan='4' class='muted' style='text-align:center; padding: 16px;'>Appears after the next sync</td></tr>"; el("updchk-note").innerText = ""; return; }
+      var t7 = 0, t7ok = true, tall = 0;
+      el("updchk-body").innerHTML = uc.feeds.map(function(f) {
+        var c = f.current || {};
+        if (typeof f.last_7_days === "number") t7 += f.last_7_days; else t7ok = false;
+        tall += f.since_tracking || 0;
+        return "<tr><td><strong>" + esc(f.label) + "</strong></td><td class='n'>" + (typeof f.last_7_days === "number" ? f.last_7_days : "–") + "</td><td class='n'>" + (f.since_tracking || 0) +
+          "</td><td class='n hide-sm muted'>" + (c.tag ? (c.count || 0) + " since " + esc(String(c.since || "").slice(0, 10)) + " (" + esc(c.tag) + ")" : "–") + "</td></tr>";
+      }).join("");
+      el("updchk-fold-note").innerText = t7ok ? t7 + " in the last 7 days" : tall + " since " + (uc.started || "–");
+      el("updchk-note").innerText = "Counts downloads of each feed's update-manifest.json from GitHub. Only direct-download copies check (Windows Setup or portable, AppImage, .deb, .tar.gz, Scoop, Chocolatey); Microsoft Store and Snap copies are updated by their store and are not counted. " +
+        "A running copy checks once, 20 seconds after it starts, and at most once every " + (uc.check_interval_hours || 12) + " hours (the paid apps re-test hourly while open, still at most once per " + (uc.check_interval_hours || 12) + " hours; Pulse Studio's Check for updates button also checks on demand). " +
+        "These are update checks, not unique users: one copy can make up to 14 automatic checks a week, and SC's own release checks and test machines are included. There is one manifest per feed, so checks cannot be split by app. " +
+        "Tracking began " + (uc.started || "–") + "; Last 7 days shows once 7 full days are recorded. Current release = checks on the manifest copies fetch now, since it was published.";
+    }
     function resolveCountryName(code, fallback) {
       if (!code || code.length !== 2) return fallback || code || "Global";
       try { return (regionNames && regionNames.of(code.toUpperCase())) || fallback || code; } catch (e) { return fallback || code; }
@@ -973,14 +1007,16 @@
         fam[name] = (fam[name] || 0) + o.count;
       });
       var distros = Object.keys(fam).map(function(k) { return { label: k, count: fam[k] }; }).sort(function(a, b) { return b.count - a.count; });
-      el("distro-total-badge").innerText = (snap.total_installs || 0) + " active";
+      el("distro-total-badge").innerText = (snap.total_installs || 0) + " on latest day";
       bars("distro-list", distros, 6);
 
       // Snap detail
-      el("snap-table-body").innerHTML = (snap.snaps || []).slice().sort(function(a, b) { return (b.installs || 0) - (a.installs || 0); }).map(function(s) {
-        return "<tr><td><strong>" + esc(s.name) + "</strong></td><td><a href='https://snapcraft.io/" + esc(s.snap) + "' target='_blank' style='color:#38BDF8; text-decoration:none'>" + esc(s.snap) + "</a></td><td class='n'>" + (s.installs || 0) + "</td><td class='hide-sm muted'>" + esc(s.as_of || "") + "</td></tr>";
+      el("snap-table-body").innerHTML = (snap.snaps || []).slice().sort(function(a, b) { return snapActive(b) - snapActive(a); }).map(function(s) {
+        var w = typeof s.weekly_active === "number" ? s.weekly_active : "–";
+        return "<tr><td><strong>" + esc(s.name) + "</strong></td><td><a href='https://snapcraft.io/" + esc(s.snap) + "' target='_blank' style='color:#38BDF8; text-decoration:none'>" + esc(s.snap) + "</a></td><td class='n'>" + w + "</td><td class='hide-sm muted'>" + esc(s.weekly_as_of || "") + "</td><td class='n'>" + (s.installs || 0) + "</td><td class='hide-sm muted'>" + esc(s.as_of || "") + "</td></tr>";
       }).join("");
-      el("snap-fold-note").innerText = (snap.total_installs || 0) + " active installs" + (snap.configured === false ? " (last known)" : "");
+      el("snap-fold-note").innerText = (hasWeekly(snap) ? snapTotalOf(snap) + " weekly active · " : "") + (snap.total_installs || 0) + " on the latest day" + (snap.configured === false ? " (last known)" : "");
+      renderUpdateChecks(data);
       renderOverview();
     }
 
@@ -1117,7 +1153,7 @@
     function renderPaidApps() {
       var data = lastData || {}, snap = data.snap || {}, g = data.gumroad || {};
       var byName = {}; (data.paid_apps || []).forEach(function(p) { byName[p.name] = p; });
-      var snaps = {}; (snap.snaps || []).forEach(function(s) { snaps[s.name] = s.installs || 0; });
+      var snaps = {}; (snap.snaps || []).forEach(function(s) { snaps[s.name] = snapActive(s); });
       var gum = {}; (g.products || []).forEach(function(p) { gum[p.name] = p; });
       var andr = androidSales(data), itLive = storeLive(data, "itch"), amLive = storeLive(data, "amazon");
       var T = { ss: 0, si: 0, gs: 0, is: 0, as: 0, win: 0, linux: 0, snap: 0, upd: 0, rev: 0 };
@@ -1143,7 +1179,7 @@
       var data = lastData || {}, snap = data.snap || {}, g = data.gumroad || {};
       var store = {}, snaps = {}, sold = {}, rev = {};
       (data.apps || []).forEach(function(a) { store[a.name] = a.installs || 0; var s = a.inapp_purchases || 0; sold[a.name] = (sold[a.name] || 0) + s; rev[a.name] = (rev[a.name] || 0) + (s > 0 ? Number(a.inapp_revenue_usd || 0) : 0); });
-      (snap.snaps || []).forEach(function(s) { snaps[s.name] = s.installs || 0; });
+      (snap.snaps || []).forEach(function(s) { snaps[s.name] = snapActive(s); });
       (g.products || []).forEach(function(p) {
         var app = APP_ORDER.filter(function(n) { return p.name.indexOf(n) === 0 || p.name.indexOf("SC " + n) === 0; })[0];
         if (app) { sold[app] = (sold[app] || 0) + (p.sales || 0); rev[app] = (rev[app] || 0) + Number(p.revenue_usd || 0); }
@@ -1169,13 +1205,13 @@
       el("mix-legend").innerHTML = parts.map(function(p) { return "<span><i style='background:" + p[2] + "'></i>" + p[0] + " " + p[1] + " (" + (T.reach ? Math.round(p[1] / T.reach * 100) : 0) + "%)</span>"; }).join("");
 
       var P = renderPaidApps();
-      var snapTotal = snap.total_installs || 0, storeAll = T.store + P.si;
+      var snapTotal = snapTotalOf(snap), storeAll = T.store + P.si, snapWord = hasWeekly(snap) ? "Snap weekly active" : "Snap latest day";
       el("metric-combined-installs").innerText = gitHubDownloadsTotal + storeAll + snapTotal;
-      el("metric-combined-sub").innerText = "GitHub (" + gitHubDownloadsTotal + ") + Store (" + storeAll + ") + Snap (" + snapTotal + ")";
-      // Real users = devices with the app installed (Store installs + Snap active installs); GitHub downloads include
+      el("metric-combined-sub").innerText = "GitHub (" + gitHubDownloadsTotal + ") + Store (" + storeAll + ") + " + snapWord + " (" + snapTotal + ")";
+      // Real users = devices with the app installed (Store installs + Snap weekly active devices); GitHub downloads include
       // our own test and winget-validation downloads, so they are left out of this one.
       el("metric-real-users").innerText = storeAll + snapTotal;
-      el("metric-real-users-sub").innerText = "Store (" + storeAll + ") + Snap (" + snapTotal + "), per app";
+      el("metric-real-users-sub").innerText = "Store (" + storeAll + ") + " + snapWord + " (" + snapTotal + "), per app";
       setTimeout(dimZeros, 0);
     }
 
