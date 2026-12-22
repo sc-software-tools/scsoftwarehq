@@ -613,7 +613,7 @@
     <div class="panel" style="border-color: rgba(52, 211, 153, 0.28);">
       <div class="panel-header">
         <h2 class="panel-title">Sales</h2>
-        <span class="badge-live"><span class="badge-live-dot"></span> Microsoft Store IAP + Gumroad</span>
+        <span class="badge-live"><span class="badge-live-dot"></span> Microsoft Store + Gumroad + itch.io</span>
       </div>
       <div style="overflow-x: auto;">
         <table class="stat-table">
@@ -933,6 +933,11 @@
       (data.sales_history || []).forEach(function(s) { sales.push({ product: s.addon_name || s.app, channel: s.source || "Microsoft Store", from: saleSource(s), date: s.date || "", units: s.quantity || 1, rev: Number(s.revenue_usd || 0) }); });
       if (!(data.sales_history || []).some(function(s) { return /gumroad/i.test(s.source || ""); }))
         (g.products || []).forEach(function(p) { if ((p.sales || 0) > 0) sales.push({ product: p.name, channel: /Utility Suite/.test(p.name) ? "Gumroad (Suite key)" : "Gumroad", from: "", date: "all time", units: p.sales, rev: Number(p.revenue_usd || 0) }); });
+      // itch.io: dated sales recorded by the sync (itch.sales); until the first such sync, one row per game with sales.
+      var itchData = data.itch || {};
+      if ((itchData.sales || []).length) itchData.sales.forEach(function(s) { sales.push({ product: s.title || s.app, channel: "itch.io", from: "itch.io store page", date: s.date || "", units: s.quantity || 1, rev: Number(s.revenue_usd || 0) }); });
+      else (itchData.games || []).forEach(function(gm) { if ((gm.purchases || 0) > 0) sales.push({ product: gm.title, channel: "itch.io", from: "itch.io store page", date: "all time", units: gm.purchases, rev: Number(((gm.earnings || {}).USD || 0) / 100) }); });
+      sales.sort(function(a, b) { var da = /^\d/.test(a.date) ? a.date : "", db = /^\d/.test(b.date) ? b.date : ""; return db.localeCompare(da); });
       var totalRev = sales.reduce(function(t, s) { return t + s.rev; }, 0);
       el("sales-body").innerHTML = sales.length ? sales.map(function(s) {
         return "<tr><td><strong>" + esc(s.product) + "</strong></td><td>" + esc(s.channel) + "</td><td class='muted'>" + esc(s.from) + "</td><td class='hide-sm muted'>" + esc(s.date) + "</td><td class='n'>" + s.units + "</td><td class='n'>" + money(s.rev) + "</td><td class='n'>" + (totalRev > 0 ? Math.round(s.rev / totalRev * 100) : 0) + "%</td></tr>";
