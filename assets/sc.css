@@ -483,3 +483,31 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (prefers-color-scheme: light) { body { --glow-k: .11; } }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 .hq::before { display: none; }
+
+/* Tester callout. Shown by device from <html data-os> (the OS_DETECT script in the page head, first written for
+   apps.scsoftwarehq.com in scripts/sc_shell.py). Android: a small card with a button. Windows, Linux and Mac: one
+   quiet line. iPhone, iPad, unknown devices and no JS: nothing. The button uses the page's own text and background
+   colours swapped, so it stays readable in light and dark on every site. */
+.tester-cta { display: none; margin: 18px 0 0; }
+/* .is-and = Android-only block, .is-pc = desktop-only block; plain .tester-cta holds both lines. */
+[data-os="android"] .tester-cta:not(.is-pc), [data-os="windows"] .tester-cta:not(.is-and), [data-os="linux"] .tester-cta:not(.is-and), [data-os="mac"] .tester-cta:not(.is-and) { display: block; }
+.tester-cta__and, .tester-cta__pc { display: none; margin: 0; }
+[data-os="android"] .tester-cta__and { display: flex; }
+[data-os="windows"] .tester-cta__pc, [data-os="linux"] .tester-cta__pc, [data-os="mac"] .tester-cta__pc { display: block; }
+.tester-cta__and { flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 640px; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line-2); color: var(--text-2); font-size: 15px; line-height: 1.45; }
+.tester-cta__and > span { flex: 1 1 220px; min-width: 0; }
+.tester-cta__and > span b { color: var(--text); }
+.tester-cta__and > span a, .tester-cta__and > span a:visited { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.tester-cta__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.tester-cta a.tester-cta__btn, .tester-cta a.tester-cta__btn:visited { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; background: var(--text); color: var(--bg); border: 1px solid var(--text); font-weight: 700; font-size: 15px; text-decoration: none; text-align: center; }
+.tester-cta a.tester-cta__btn--ghost, .tester-cta a.tester-cta__btn--ghost:visited { background: transparent; color: var(--text); border-color: var(--line-2); }
+.tester-cta a.tester-cta__btn:hover { filter: brightness(1.08); }
+.tester-cta a.tester-cta__btn:focus-visible, .tester-cta__pc a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.tester-cta__pc { color: var(--muted); font-size: 14px; }
+.tester-cta__pc a, .tester-cta__pc a:visited { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.tester-cta__pc a:hover { color: var(--text); }
+@media (max-width: 560px) {
+  .tester-cta__btns, .tester-cta a.tester-cta__btn { width: 100%; }
+}

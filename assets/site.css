@@ -80,3 +80,4 @@
 .qb-note { margin-top: var(--sp-2); color: var(--muted); max-width: 70ch; }
 @media (max-width: 760px) { .qb-shots { grid-template-columns: 1fr; } }
 .qb-soon { cursor: default; }
+.hq-hero .tester-cta__and { margin-inline: auto; text-align: left; }

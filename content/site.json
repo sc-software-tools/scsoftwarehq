@@ -2,7 +2,7 @@
  "name": "SC Software",
  "family": "home",
  "url": "https://scsoftwarehq.com/",
- "v": "7",
+ "v": "8",
  "favicon_svg": "favicon.svg",
  "favicon_png": "favicon-32.png",
  "logo": "favicon.svg",
@@ -150,12 +150,11 @@
    "kind": "doc",
    "base": "../",
    "content": "testers.html",
-   "title": "Test our Android apps | SC Software",
-   "desc": "Join the SC Software tester group and try our Android apps on Google Play before they go public.",
+   "title": "Test our Android apps early | SC Software",
+   "desc": "Try free Android apps from SC Software before they go public. Join our tester group, then install the apps from the Google Play closed test and keep them for 14 days.",
    "eyebrow": "Testers",
-   "h1": "Test our Android apps",
-   "lead": "Two quick steps and you're in. Thanks for helping us get these apps ready for everyone.",
-   "robots": "noindex, nofollow"
+   "h1": "Test our Android apps early",
+   "lead": "Two quick steps and you're in. Thanks for helping us get these apps ready for everyone."
   },
   {
    "out": "404.html",

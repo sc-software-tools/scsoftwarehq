@@ -16,6 +16,17 @@ FAMILY = [("home", "https://scsoftwarehq.com/", "SC Software"), ("apps", "https:
           ("games", "https://games.scsoftwarehq.com/", "Games"), ("jira", "https://suite.scsoftwarehq.com/", "Jira apps")]
 FAMILY_CSS = open(os.path.join(ROOT, "content", "family.css"), encoding="utf-8").read().strip()
 
+# Copied from apps.scsoftwarehq.com (sc-utility-suite-dist, scripts/sc_shell.py OS_DETECT): the one device detector
+# for all SC sites. Tags <html data-os="android|ios|mac|windows|linux"> before paint; sc.css shows the tester
+# callout from it. Keep the copies the same.
+OS_DETECT = """<script>(function(){var n=navigator,u=n.userAgent||"",p=((n.userAgentData&&n.userAgentData.platform)||"").toLowerCase(),o="";
+if(/android/.test(p)||/Android/i.test(u))o="android";
+else if(/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&n.maxTouchPoints>1))o="ios";
+else if(/mac/.test(p)||/Macintosh|Mac OS X/.test(u))o="mac";
+else if(/windows/.test(p)||/Windows/.test(u))o="windows";
+else if(/linux|chrome os|chromeos/.test(p)||/Linux|X11|CrOS/.test(u))o="linux";
+if(o)document.documentElement.setAttribute("data-os",o);})();</script>"""
+
 
 def family_bar():
     links = []
@@ -69,6 +80,7 @@ def page(p):
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+{OS_DETECT}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(p["title"])}</title>
 <meta name="description" content="{E(p["desc"])}">
