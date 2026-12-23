@@ -145,6 +145,19 @@
    "lead": "One privacy policy for every SC Software website and product: our apps, our games and our Jira apps. Effective 12 December 2026."
   },
   {
+   "out": "testers/index.html",
+   "path": "testers/",
+   "kind": "doc",
+   "base": "../",
+   "content": "testers.html",
+   "title": "Test our Android apps | SC Software",
+   "desc": "Join the SC Software tester group and try our Android apps on Google Play before they go public.",
+   "eyebrow": "Testers",
+   "h1": "Test our Android apps",
+   "lead": "Two quick steps and you're in. Thanks for helping us get these apps ready for everyone.",
+   "robots": "noindex, nofollow"
+  },
+  {
    "out": "404.html",
    "path": "404.html",
    "kind": "404",
