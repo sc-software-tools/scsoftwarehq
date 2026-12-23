@@ -500,7 +500,21 @@
           <tbody id="stores-body"><tr><td colspan="4" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
         </table>
       </div>
-      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">All time, in US dollars. itch.io and Amazon figures come straight from each store. Money in other currencies is listed in the notes, not added to the total.</p>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">All time, in US dollars. itch.io, Amazon and Google Play figures come straight from each store. Money in other currencies is listed in the notes, not added to the total. n/a = the store has not published the figure yet, so nothing is counted.</p>
+    </div>
+
+    <!-- STORE STATUS (23 Dec 2026): channel status is kept by hand in STORE_STATUS below; figures stay API-only -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Store status</h2>
+        <span class="badge-live"><span class="badge-live-dot"></span> <span id="status-note">Checked …</span></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stat-table">
+          <thead><tr><th>Channel</th><th>Status</th><th class="hide-sm">Details</th></tr></thead>
+          <tbody id="status-body"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- APPS AT A GLANCE -->
@@ -559,7 +573,7 @@
           <tbody id="paid-body"><tr><td colspan="11" class="muted" style="text-align:center; padding: 16px;">Loading…</td></tr></tbody>
         </table>
       </div>
-      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Sold once per app: Store sales are app purchases (not add-ons); Gumroad sales are licence keys. itch.io and Amazon sales are the Android apps. GitHub = installer/package downloads (anyone can download; the app stays locked until bought). Updates = installed copies fetching a new version. Google Play: closed test until production access.</p>
+      <p class="panel-sub" style="margin: 10px 0 0; font-size: 0.75rem;">Sold once per app: Store sales are app purchases (not add-ons); Gumroad sales are licence keys. itch.io and Amazon sales are the Android apps. GitHub = installer/package downloads (anyone can download; the app stays locked until bought). Updates = installed copies fetching a new version. Google Play: the utilities are in closed testing; only the games are live there. Amazon n/a = Amazon has not published a sales report yet.</p>
     </div>
 
     <!-- STABILITY -->
@@ -950,12 +964,14 @@
       var pSold = 0, pRev = 0; (data.paid_apps || []).forEach(function(p) { pSold += p.store_sales || 0; pRev += Number(p.store_revenue_usd || 0); });
       var it = data.itch || {}, am = data.amazon || {};
       var iSales = it.total_purchases || 0, iRev = Number(it.revenue_usd || 0), aSales = am.total_units || 0, aRev = Number(am.revenue_usd || 0);
-      el("metric-top-upgrades").innerText = sold + pSold + gSales + iSales + aSales;
+      var pl = data.play_reports || {}, plSales = pl.total_orders || 0, plRev = Number(pl.revenue_usd || 0), aNA = !amazonHasReport(data), plNA = !pl.configured;
+      el("metric-top-upgrades").innerText = sold + pSold + gSales + iSales + aSales + plSales;
       var chip = function(name, v, isZero) { return "<span class='kpi-chip" + (isZero ? " zero" : "") + "'>" + esc(name) + "<b>" + esc(String(v)) + "</b></span>"; };
-      el("metric-top-upgrades-sub").innerHTML = chip("Microsoft Store", sold + pSold, !(sold + pSold)) + chip("Gumroad", gSales, !gSales) + chip("itch.io", iSales, !iSales) + chip("Amazon", aSales, !aSales);
-      el("metric-top-revenue").innerText = money(rev + pRev + gRev + iRev + aRev);
-      el("metric-top-revenue-sub").innerHTML = chip("Microsoft Store", money(rev + pRev), !(rev + pRev)) + chip("Gumroad", money(gRev), !gRev) + chip("itch.io", money(iRev), !iRev) + chip("Amazon", money(aRev), !aRev);
+      el("metric-top-upgrades-sub").innerHTML = chip("Microsoft Store", sold + pSold, !(sold + pSold)) + chip("Gumroad", gSales, !gSales) + chip("itch.io", iSales, !iSales) + chip("Amazon", aNA ? "n/a" : aSales, aNA || !aSales) + chip("Google Play", plNA ? "n/a" : plSales, plNA || !plSales);
+      el("metric-top-revenue").innerText = money(rev + pRev + gRev + iRev + aRev + plRev);
+      el("metric-top-revenue-sub").innerHTML = chip("Microsoft Store", money(rev + pRev), !(rev + pRev)) + chip("Gumroad", money(gRev), !gRev) + chip("itch.io", money(iRev), !iRev) + chip("Amazon", aNA ? "n/a" : money(aRev), aNA || !aRev) + chip("Google Play", plNA ? "n/a" : money(plRev), plNA || !plRev);
       renderStores(data, sold + pSold, rev + pRev, gSales, gRev);
+      renderStoreStatus();
       renderStability(data);
       renderReach(data);
       setTimeout(dimZeros, 0);
@@ -1056,16 +1072,60 @@
       });
       return out;
     }
-    function storeLive(data, key) { var s = data[key] || {}; return key === "amazon" ? !!(s.configured && s.live) : !!s.configured; }
-    function soldCell(live, n) { return live ? String(n) : "<span class='muted' title='Not live yet'>–</span>"; }
+    // Channel status, kept by hand (checked in each store's console). Only status lives here, never figures.
+    var STORE_STATUS_CHECKED = "23 Dec 2026";
+    var STORE_STATUS = [
+      { name: "Microsoft Store", state: "live", detail: "Windows apps, free and paid" },
+      { name: "Gumroad", state: "live", detail: "Licence keys for Windows and Linux" },
+      { name: "itch.io", state: "live", detail: "All apps published at scsoftware.itch.io" },
+      { name: "Amazon Appstore", state: "live", detail: "8 Android apps live: Archive Unpacker, Dup Scrub, HEIC Studio, Media Trim, PDF Knife, Pulse Cut Premium, ROM & Disc Smith, Screen Lens" },
+      { name: "Amazon Appstore", state: "appeal", detail: "FileFlow and Pulse Studio on appeal" },
+      { name: "Amazon Appstore", state: "refused", detail: "Creator Forge and PaperTrail refused" },
+      { name: "Google Play", state: "live", detail: "Games live: Glitch Splicer and Pizza & Fries" },
+      { name: "Google Play", state: "testing", detail: "Utilities in closed testing only" },
+      { name: "Snap Store", state: "live", detail: "Linux snaps" },
+      { name: "GitHub Releases", state: "live", detail: "Windows and Linux downloads" },
+      { name: "Chocolatey", state: "live", detail: "Download counts below" },
+      { name: "Scoop", state: "live", detail: "No download counts of its own: installs come from GitHub Releases" },
+      { name: "winget", state: "pending", detail: "Pull requests waiting for review; installs come from GitHub Releases" },
+      { name: "Samsung Galaxy Store", state: "applied", detail: "Applied, not live" },
+      { name: "Huawei AppGallery", state: "applied", detail: "Applied, not live" },
+      { name: "OPPO App Market", state: "applied", detail: "Applied, not live" }
+    ];
+    var STATE_LOOK = { live: ["Live", "#4ADE80"], appeal: ["On appeal", "#FBBF24"], pending: ["Pending", "#FBBF24"], testing: ["Closed testing", "#FBBF24"], applied: ["Applied", "#A1A1AA"], refused: ["Refused", "#F87171"] };
+    function renderStoreStatus() {
+      el("status-body").innerHTML = STORE_STATUS.map(function(s) {
+        var look = STATE_LOOK[s.state] || [s.state, "#A1A1AA"];
+        return "<tr><td><strong>" + esc(s.name) + "</strong></td><td style='color:" + look[1] + "'><strong style='color:inherit'>" + esc(look[0]) + "</strong></td><td class='hide-sm muted'>" + esc(s.detail) + "</td></tr>";
+      }).join("");
+      el("status-note").innerText = STORE_STATUS.filter(function(s) { return s.state === "live"; }).length + " live · checked " + STORE_STATUS_CHECKED;
+    }
+    function storeLive(data, key) {
+      var name = { itch: "itch.io", amazon: "Amazon Appstore" }[key];
+      return STORE_STATUS.some(function(s) { return s.name === name && s.state === "live"; });
+    }
+    // Amazon figures exist only once Amazon publishes a monthly sales report (amazon.reports_available, or older syncs' amazon.live).
+    function amazonHasReport(data) { var a = data.amazon || {}; return !!(a.reports_available || a.live); }
+    var NA = "<span class='muted' title='The store has not published this figure yet'>n/a</span>";
+    function soldCell(live, n, noReport) { return noReport ? NA : live ? String(n) : "<span class='muted' title='Not live yet'>–</span>"; }
+    var PLAY_GAMES = { "com.glitchsplicer.neuralbattler": "Glitch Splicer", "com.pizzafries.game": "Pizza & Fries" };
     function renderStores(data, msSold, msRev, gSales, gRev) {
-      var it = data.itch || {}, am = data.amazon || {};
+      var it = data.itch || {}, am = data.amazon || {}, pr = data.play_reports || {};
       var itNote = !it.configured ? "Waiting for the first sync" : (it.total_downloads || 0) + " downloads · " + (it.total_views || 0) + " page views";
       var itOther = otherMoney(it.earnings, true); if (itOther) itNote += " · plus " + itOther;
       if (it.error) itNote += " · last sync failed, showing the last known figures";
-      var amNote = !am.configured ? "Waiting for the first sync" : (am.live ? "Monthly sales reports" : "Not live yet, no sales reports");
+      var amReport = amazonHasReport(data), amLiveApps = (STORE_STATUS.filter(function(s) { return s.name === "Amazon Appstore" && s.state === "live"; })[0] || {}).detail || "Live";
+      var amNote = !am.configured ? "Waiting for the first sync" : (amReport ? "From Amazon's monthly sales reports" : amLiveApps.split(":")[0] + "; no Amazon sales report published yet");
       var amOther = otherMoney(am.sales, false); if (amOther) amNote += " · plus " + amOther;
       if (am.error) amNote += " · last sync had a problem";
+      var plNote, plSold = 0, plRev = 0, plKnown = !!pr.configured;
+      if (plKnown) {
+        plSold = pr.total_orders || 0; plRev = Number(pr.revenue_usd || 0);
+        plNote = (pr.apps || []).filter(function(a) { return PLAY_GAMES[a.package]; }).map(function(a) { return PLAY_GAMES[a.package] + " " + a.installs + " installs, " + a.active + " active devices"; }).join(" · ");
+        plNote = "Games live: " + (plNote || "no install figures yet") + " · in-app purchases only, ad income not included";
+        var plOther = otherMoney(pr.money, false); if (plOther) plNote += " · plus " + plOther;
+        if (pr.error) plNote += " · last sync failed, showing the last known figures";
+      } else plNote = "Games live; figures appear after the next sync";
       var g = data.gumroad || {}, gNote = "Licence keys";
       var gOther = otherMoney(g.other_currency_cents, true); if (gOther) gNote += " · plus " + gOther;
       if (g.error) gNote += " · last sync failed, showing the last known figures";
@@ -1074,11 +1134,12 @@
         { name: "Microsoft Store", live: true, sold: msSold, rev: msRev, note: msNote },
         { name: "Gumroad", live: true, sold: gSales, rev: gRev, note: gNote },
         { name: "itch.io", live: !!it.configured, sold: it.total_purchases || 0, rev: Number(it.revenue_usd || 0), note: itNote },
-        { name: "Amazon Appstore", live: storeLive(data, "amazon"), sold: am.total_units || 0, rev: Number(am.revenue_usd || 0), note: amNote },
-        { name: "Google Play", live: false, sold: 0, rev: 0, note: "Closed testing, no sales yet" }
+        { name: "Amazon Appstore", live: storeLive(data, "amazon"), na: !amReport, sold: am.total_units || 0, rev: Number(am.revenue_usd || 0), note: amNote },
+        { name: "Google Play", live: true, na: !plKnown, sold: plSold, rev: plRev, note: plNote }
       ];
       var S = 0, R = 0;
       el("stores-body").innerHTML = rows.map(function(r) {
+        if (r.na) return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + NA + "</td><td class='n'>" + NA + "</td><td class='hide-sm muted'>" + esc(r.note) + "</td></tr>";
         S += r.sold; R += r.rev;
         var quiet = !r.live && !r.sold;
         return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + (quiet ? "<span class='muted'>–</span>" : r.sold) + "</td><td class='n'>" + (quiet ? "<span class='muted'>–</span>" : money(r.rev)) +
@@ -1212,9 +1273,9 @@
         return r;
       });
       el("paid-body").innerHTML = rows.map(function(r) {
-        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.ss + "</td><td class='n'>" + r.si + "</td><td class='n'>" + r.gs + "</td><td class='n'>" + soldCell(itLive || r.is, r.is) + "</td><td class='n'>" + soldCell(amLive || r.as, r.as) + "</td><td class='n'>" + r.win +
+        return "<tr><td><strong>" + esc(r.name) + "</strong></td><td class='n'>" + r.ss + "</td><td class='n'>" + r.si + "</td><td class='n'>" + r.gs + "</td><td class='n'>" + soldCell(itLive || r.is, r.is) + "</td><td class='n'>" + soldCell(amLive || r.as, r.as, !amazonHasReport(data)) + "</td><td class='n'>" + r.win +
           "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'>" + r.upd + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
-      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.ss + "</td><td class='n'>" + T.si + "</td><td class='n'>" + T.gs + "</td><td class='n'>" + soldCell(itLive || T.is, T.is) + "</td><td class='n'>" + soldCell(amLive || T.as, T.as) + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux +
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.ss + "</td><td class='n'>" + T.si + "</td><td class='n'>" + T.gs + "</td><td class='n'>" + soldCell(itLive || T.is, T.is) + "</td><td class='n'>" + soldCell(amLive || T.as, T.as, !amazonHasReport(data)) + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux +
         "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.upd + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
       el("paid-note").innerText = (T.ss + T.gs + T.is + T.as) + " sold · " + money(T.rev);
       return T;
@@ -1243,8 +1304,8 @@
       var max = Math.max.apply(null, rows.map(function(r) { return r.reach; }).concat([1]));
       el("glance-body").innerHTML = rows.map(function(r) {
         return "<tr><td><strong>" + esc(r.name) + "</strong><div class='bar-container' style='margin-top:5px; max-width:160px'><div class='bar-fill' style='width:" + Math.round(r.reach / max * 100) + "%'></div></div></td>" +
-          "<td class='n'>" + r.store + "</td><td class='n'>" + r.win + "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'><strong>" + r.reach + "</strong></td><td class='n'>" + soldCell(itLive || r.itch, r.itch) + "</td><td class='n'>" + soldCell(amLive || r.amz, r.amz) + "</td><td class='n'>" + r.sold + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
-      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.store + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux + "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.reach + "</td><td class='n'>" + soldCell(itLive || T.itch, T.itch) + "</td><td class='n'>" + soldCell(amLive || T.amz, T.amz) + "</td><td class='n'>" + T.sold + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
+          "<td class='n'>" + r.store + "</td><td class='n'>" + r.win + "</td><td class='n'>" + r.linux + "</td><td class='n'>" + r.snap + "</td><td class='n'><strong>" + r.reach + "</strong></td><td class='n'>" + soldCell(itLive || r.itch, r.itch) + "</td><td class='n'>" + soldCell(amLive || r.amz, r.amz, !amazonHasReport(data)) + "</td><td class='n'>" + r.sold + "</td><td class='n'>" + money(r.rev) + "</td></tr>";
+      }).join("") + "<tr class='total'><td>Total</td><td class='n'>" + T.store + "</td><td class='n'>" + T.win + "</td><td class='n'>" + T.linux + "</td><td class='n'>" + T.snap + "</td><td class='n'>" + T.reach + "</td><td class='n'>" + soldCell(itLive || T.itch, T.itch) + "</td><td class='n'>" + soldCell(amLive || T.amz, T.amz, !amazonHasReport(data)) + "</td><td class='n'>" + T.sold + "</td><td class='n'>" + money(T.rev) + "</td></tr>";
 
       var parts = [["Microsoft Store", T.store, "#38BDF8"], ["GitHub Windows", T.win, "#818CF8"], ["GitHub Linux", T.linux, "#F59E0B"], ["Snap Store", T.snap, "#F472B6"]];
       el("mix-bar").innerHTML = parts.map(function(p) { return "<div style='width:" + (T.reach ? p[1] / T.reach * 100 : 0) + "%; background:" + p[2] + "' title='" + p[0] + ": " + p[1] + "'></div>"; }).join("");
