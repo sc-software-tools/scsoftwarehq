@@ -44,6 +44,14 @@
 .t-app b { flex: 1 1 160px; color: var(--text); }
 .t-app .btn { padding-block: 8px; }
 .t-app__ctas { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc a.btn { text-decoration: none; }
+.doc a.btn--primary { color: var(--brand-ink); }
+.doc a.btn--ghost { color: var(--text); }
+@media (max-width: 640px) {
+  .t-app { padding: 14px; }
+  .t-app__ctas { flex: 1 1 100%; flex-direction: column; }
+  .t-app__ctas .btn, .t-step > p > .btn { width: 100%; justify-content: center; min-height: 48px; }
+}
 </style>
 
 <div class="t-step">
