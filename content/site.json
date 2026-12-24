@@ -56,6 +56,10 @@
    "title": "Contact",
    "links": [
     [
+     "Follow us",
+     "{base}follow/"
+    ],
+    [
      "Email support",
      "mailto:support@scsoftwarehq.com"
     ],
@@ -155,6 +159,18 @@
    "eyebrow": "Testers",
    "h1": "Test our Android apps early",
    "lead": "Two quick steps and you're in. Thanks for helping us get these apps ready for everyone."
+  },
+  {
+   "out": "follow/index.html",
+   "path": "follow/",
+   "kind": "doc",
+   "base": "../",
+   "content": "follow.html",
+   "title": "Follow SC Software",
+   "desc": "Follow SC Software on Instagram, Facebook, YouTube, TikTok, Bluesky and Mastodon for tips, new apps and updates.",
+   "eyebrow": "Follow us",
+   "h1": "Follow SC Software",
+   "lead": "Tips, new apps and updates, wherever you already are."
   },
   {
    "out": "404.html",
