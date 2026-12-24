@@ -29,6 +29,27 @@ else if(/linux|chrome os|chromeos/.test(p)||/Linux|X11|CrOS/.test(u))o="linux";
 if(o)document.documentElement.setAttribute("data-os",o);})();</script>"""
 
 
+# Browser security settings. GitHub Pages cannot send HTTP headers, so these go in as meta tags on every page.
+# The policy lists every outside address the pages load from: the other SC sites (icons, and the design files the
+# Quibbo page takes from this site), Cloudflare Web Analytics, and YouTube for the click-to-play videos in sc.js.
+# If a page starts loading from somewhere new, add that address here or the browser will block it.
+CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://scsoftwarehq.com https://static.cloudflareinsights.com",
+    "style-src 'self' 'unsafe-inline' https://scsoftwarehq.com",
+    "img-src 'self' data: https://scsoftwarehq.com https://apps.scsoftwarehq.com https://games.scsoftwarehq.com https://suite.scsoftwarehq.com",
+    "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com",
+    "frame-src https://www.youtube-nocookie.com",
+    "font-src 'self' data:",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+])
+SECURITY_META = (f'<meta name="referrer" content="strict-origin-when-cross-origin">\n'
+                 f'<meta http-equiv="Content-Security-Policy" content="{CSP}">')
+
+
 def family_bar():
     links = []
     for key, url, label in FAMILY:
@@ -43,7 +64,7 @@ def family_bar():
 def page(p):
     if p["kind"] == "redirect":
         to = E(p["to"])
-        return (f'<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<title>{E(p["title"])}</title>\n'
+        return (f'<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="referrer" content="strict-origin-when-cross-origin">\n<title>{E(p["title"])}</title>\n'
                 f'<meta name="robots" content="noindex">\n<link rel="canonical" href="{to}">\n'
                 f'<meta http-equiv="refresh" content="0; url={to}">\n</head>\n<body><p><a href="{to}">{to}</a></p></body>\n</html>\n')
     b = p.get("base", "")
@@ -82,6 +103,7 @@ def page(p):
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+{SECURITY_META}
 {OS_DETECT}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(p["title"])}</title>
