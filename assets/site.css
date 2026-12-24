@@ -81,3 +81,16 @@
 @media (max-width: 760px) { .qb-shots { grid-template-columns: 1fr; } }
 .qb-soon { cursor: default; }
 .hq-hero .tester-cta__and { margin-inline: auto; text-align: left; }
+/* Quibbo faces: each one is his own character, so each bobs on his own beat and reacts on hover like the app icons. */
+.hq-icons--qbf img { border-radius: 0; box-shadow: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); animation: qb-bob 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s); animation-duration: calc(3s + var(--i) * 0.17s); }
+@keyframes qb-bob { 50% { transform: translateY(-3px) rotate(calc((var(--i) - 6) * 0.9deg)); } }
+.hq-panel:hover .hq-icons--qbf img { animation: qb-hop .5s ease both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes qb-hop { 50% { transform: translateY(-8px) scale(1.12) rotate(-6deg); } 100% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .hq-icons--qbf img { animation: none !important; } }
+/* Wide screens (ultrawide, big monitors): use the extra width so the panels get shorter and the hero plus all four
+   panels fit on one screen, instead of four narrow, tall columns in the middle. */
+@media (min-width: 1600px) {
+  .hq-panels.wrap { --wrap: min(1760px, 80vw); }
+  .hq-hero h1 { max-width: 26ch; }
+  .hq-hero .lead { max-width: 80ch; }
+}
