@@ -163,14 +163,12 @@
   {
    "out": "follow/index.html",
    "path": "follow/",
-   "kind": "doc",
+   "kind": "page",
    "base": "../",
    "content": "follow.html",
-   "title": "Follow SC Software",
+   "title": "Follow SC Software: Instagram, YouTube, TikTok, Facebook, Bluesky, Mastodon",
    "desc": "Follow SC Software on Instagram, Facebook, YouTube, TikTok, Bluesky and Mastodon for tips, new apps and updates.",
-   "eyebrow": "Follow us",
-   "h1": "Follow SC Software",
-   "lead": "Tips, new apps and updates, wherever you already are."
+   "body_class": "fw"
   },
   {
    "out": "404.html",

@@ -1,20 +1,205 @@
 <style>
-.f-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
-.f-item { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
-.f-item b { flex: 1 1 160px; color: var(--text); }
-.f-item span { flex: 1 1 200px; color: var(--muted, inherit); }
-.doc a.btn { text-decoration: none; }
-.doc a.btn--primary { color: var(--brand-ink); }
-@media (max-width: 640px) { .f-item .btn { width: 100%; justify-content: center; min-height: 48px; } }
+.fw-hero { text-align: center; padding-block: clamp(48px, 8vw, 120px) var(--sp-2); }
+.fw-hero::before { display: none; }
+.fw-hero h1 { font-size: clamp(2.6rem, 1.4rem + 5vw, 5.4rem); letter-spacing: -.04em; max-width: 20ch; margin-inline: auto; }
+.fw-hero h1 em { font-style: normal; background: linear-gradient(90deg, #e1306c, #ff2828 22%, #25f4ee 44%, #1877f2 64%, #0085ff 80%, #6364ff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fw-hue 8s linear infinite; }
+@keyframes fw-hue { to { background-position: 200% 0; } }
+.fw-hero .lead { margin: var(--sp-2) auto 0; }
+.fw-bubbles { display: flex; justify-content: center; gap: clamp(10px, 2vw, 22px); margin-bottom: var(--sp-2); }
+.fw-bubble { display: grid; place-items: center; width: clamp(44px, 4vw + 20px, 62px); aspect-ratio: 1; border-radius: 30%; background: rgba(var(--app), .16); border: 1px solid rgba(var(--app), .45); box-shadow: 0 12px 30px rgba(var(--app), .28);
+  animation: fw-in .7s cubic-bezier(.2,.9,.3,1.4) both, fw-bob 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * -0.7s); }
+.fw-bubble svg { width: 50%; fill: rgb(var(--app)); }
+@keyframes fw-bob { 50% { transform: translateY(-10px) rotate(-6deg); } }
+@keyframes fw-in { from { opacity: 0; transform: translateY(28px) scale(.6); } }
+.fw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); perspective: 1200px; }
+.fw-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: var(--sp-3) var(--sp-2) var(--sp-2); border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(160deg, rgba(var(--app), .22), transparent 55%), color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line-2); backdrop-filter: blur(10px);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0)); transform-style: preserve-3d;
+  transition: transform .25s ease-out, box-shadow .3s, border-color .3s;
+  animation: fw-in .8s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(250ms + var(--i) * 110ms); }
+.fw-card::after { content: ""; position: absolute; right: -35%; bottom: -45%; width: 85%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(rgba(var(--app), .38), transparent 70%); pointer-events: none; transition: transform .5s; }
+.fw-card:hover, .fw-card:focus-within { --ty: -8px; border-color: rgba(var(--app), .8); box-shadow: 0 28px 70px rgba(var(--app), .3); }
+.fw-card:hover::after { transform: scale(1.35); }
+.fw-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.fw-link:focus-visible { outline: 3px solid rgb(var(--app)); outline-offset: 3px; }
+.fw-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+.fw-card:hover .fw-shine { transform: translateX(120%); transition: transform .9s ease; }
+.fw-icon { display: grid; place-items: center; width: 76px; aspect-ratio: 1; border-radius: 26%; background: linear-gradient(145deg, rgba(var(--app), .95), rgba(var(--app), .55)); box-shadow: 0 16px 36px rgba(var(--app), .45);
+  transform: translateZ(40px); animation: fw-float 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1s); }
+.fw-instagram .fw-icon { background: radial-gradient(circle at 30% 110%, #feda75 0 18%, #fa7e1e 34%, #d62976 55%, #962fbf 75%, #4f5bd5); }
+.fw-tiktok .fw-icon { background: #111; box-shadow: -4px -4px 0 rgba(37,244,238,.8), 4px 4px 0 rgba(254,44,85,.8), 0 16px 36px rgba(37,244,238,.3); }
+.fw-icon svg { width: 46%; fill: #fff; }
+.fw-card:hover .fw-icon { animation: fw-wiggle .6s ease; }
+@keyframes fw-float { 50% { transform: translateZ(40px) translateY(-8px); } }
+@keyframes fw-wiggle { 30% { transform: translateZ(40px) scale(1.15) rotate(-10deg); } 60% { transform: translateZ(40px) scale(1.1) rotate(8deg); } }
+.fw-card h2 { font-size: var(--fs-3); margin-top: 8px; transform: translateZ(25px); }
+.fw-handle { margin: 0; color: rgb(var(--app)); font-weight: 800; font-size: var(--fs-0); overflow-wrap: anywhere; filter: brightness(1.25); }
+.fw-desc { margin: 0; color: var(--text-2); flex: 1; }
+.fw-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.fw-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: var(--text); }
+.fw-cta::after { content: "\2197"; transition: transform .2s; }
+.fw-card:hover .fw-cta::after { transform: translate(4px, -4px); }
+.fw-copy { position: relative; z-index: 2; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(var(--app), .6); background: rgba(var(--app), .14); color: var(--text); font: inherit; font-weight: 700; font-size: .85em; cursor: pointer; transition: background .2s, transform .2s; }
+.fw-copy:hover { background: rgba(var(--app), .3); transform: scale(1.05); }
+.fw-copy.is-done { background: rgb(var(--app)); color: #fff; }
+.fw-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin-top: var(--sp-3); }
+.fw-why div { padding: var(--sp-2); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--line); backdrop-filter: blur(8px); opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s; transition-delay: calc(var(--i) * 120ms); }
+.fw-why.is-in div { opacity: 1; transform: none; }
+.fw-why b { display: block; font-size: var(--fs-2); margin-bottom: 6px; background: linear-gradient(90deg, #22c55e, #0ea5e9, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fw-why p { margin: 0; color: var(--text-2); }
+.fw-note { text-align: center; color: var(--muted); margin-top: var(--sp-3); }
+.fw-note a { color: var(--brand); }
+@media (max-width: 960px) { .fw-grid { grid-template-columns: repeat(2, 1fr); } .fw-why { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .fw-grid { grid-template-columns: 1fr; } .fw-bubbles { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .fw-card, .fw-bubble, .fw-icon, .fw-hero h1 em { animation: none !important; } .fw-card { transform: none !important; } .fw-why div { opacity: 1; transform: none; } }
 </style>
+<section class="hero fw-hero">
+  <div class="wrap">
+    <div class="fw-bubbles" aria-hidden="true"><span class="fw-bubble fw-instagram" style="--app: 225, 48, 108; --i: 0"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span><span class="fw-bubble fw-youtube" style="--app: 255, 40, 40; --i: 1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><span class="fw-bubble fw-tiktok" style="--app: 37, 244, 238; --i: 2"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span><span class="fw-bubble fw-facebook" style="--app: 24, 119, 242; --i: 3"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span><span class="fw-bubble fw-bluesky" style="--app: 0, 133, 255; --i: 4"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></span><span class="fw-bubble fw-mastodon" style="--app: 99, 100, 255; --i: 5"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></span></div>
+    <p class="eyebrow">Follow SC Software</p>
+    <h1>Come and <em>hang out</em>.</h1>
+    <p class="lead">Quick tips, first looks at new apps and the odd behind-the-scenes clip. Pick the place you already scroll.</p>
+  </div>
+</section>
 
-<p>Pick whichever you already use. We post short tips, new apps and updates, no spam.</p>
-<ul class="f-list">
-<li class="f-item"><b>Instagram</b><span>@scsoftwarehq</span><a class="btn btn--primary" href="https://www.instagram.com/scsoftwarehq" target="_blank" rel="noopener me">Follow</a></li>
-<li class="f-item"><b>Facebook</b><span>SC Software</span><a class="btn btn--primary" href="https://www.facebook.com/profile.php?id=61597859877508" target="_blank" rel="noopener me">Follow</a></li>
-<li class="f-item"><b>YouTube</b><span>@SCSoftwareTools</span><a class="btn btn--primary" href="https://www.youtube.com/@SCSoftwareTools" target="_blank" rel="noopener me">Subscribe</a></li>
-<li class="f-item"><b>TikTok</b><span>@scsoftwarehq</span><a class="btn btn--primary" href="https://www.tiktok.com/@scsoftwarehq" target="_blank" rel="noopener me">Follow</a></li>
-<li class="f-item"><b>Bluesky</b><span>@scsoftwarehq.bsky.social</span><a class="btn btn--primary" href="https://bsky.app/profile/scsoftwarehq.bsky.social" target="_blank" rel="noopener me">Follow</a></li>
-<li class="f-item"><b>Mastodon</b><span>@scsoftwarehq@mastodon.social</span><a class="btn btn--primary" href="https://mastodon.social/@scsoftwarehq" target="_blank" rel="noopener me">Follow</a></li>
-</ul>
-<p>Questions or ideas? Email <a href="mailto:support@scsoftwarehq.com">support@scsoftwarehq.com</a>.</p>
+<section class="section fw-section" aria-label="Where to follow us">
+  <div class="wrap">
+    <div class="fw-grid">
+<div class="fw-card fw-instagram" style="--app: 225, 48, 108; --i: 0">
+  <a class="fw-link" href="https://www.instagram.com/scsoftwarehq" target="_blank" rel="noopener me" aria-label="Follow SC Software on Instagram"></a>
+  <span class="fw-shine" aria-hidden="true"></span>
+  <span class="fw-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span>
+  <h2>Instagram</h2>
+  <p class="fw-handle">@scsoftwarehq</p>
+  <p class="fw-desc">Short reels of the apps doing their thing.</p>
+  <div class="fw-foot"><span class="fw-cta">Follow</span></div>
+</div>
+<div class="fw-card fw-youtube" style="--app: 255, 40, 40; --i: 1">
+  <a class="fw-link" href="https://www.youtube.com/@SCSoftwareTools" target="_blank" rel="noopener me" aria-label="Subscribe SC Software on YouTube"></a>
+  <span class="fw-shine" aria-hidden="true"></span>
+  <span class="fw-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+  <h2>YouTube</h2>
+  <p class="fw-handle">@SCSoftwareTools</p>
+  <p class="fw-desc">How-to guides and full walkthroughs.</p>
+  <div class="fw-foot"><span class="fw-cta">Subscribe</span></div>
+</div>
+<div class="fw-card fw-tiktok" style="--app: 37, 244, 238; --i: 2">
+  <a class="fw-link" href="https://www.tiktok.com/@scsoftwarehq" target="_blank" rel="noopener me" aria-label="Follow SC Software on TikTok"></a>
+  <span class="fw-shine" aria-hidden="true"></span>
+  <span class="fw-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span>
+  <h2>TikTok</h2>
+  <p class="fw-handle">@scsoftwarehq</p>
+  <p class="fw-desc">Quick tricks in under a minute.</p>
+  <div class="fw-foot"><span class="fw-cta">Follow</span></div>
+</div>
+<div class="fw-card fw-facebook" style="--app: 24, 119, 242; --i: 3">
+  <a class="fw-link" href="https://www.facebook.com/profile.php?id=61597859877508" target="_blank" rel="noopener me" aria-label="Follow SC Software on Facebook"></a>
+  <span class="fw-shine" aria-hidden="true"></span>
+  <span class="fw-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span>
+  <h2>Facebook</h2>
+  <p class="fw-handle">SC Software</p>
+  <p class="fw-desc">Updates, tips and new releases.</p>
+  <div class="fw-foot"><span class="fw-cta">Follow</span></div>
+</div>
+<div class="fw-card fw-bluesky" style="--app: 0, 133, 255; --i: 4">
+  <a class="fw-link" href="https://bsky.app/profile/scsoftwarehq.bsky.social" target="_blank" rel="noopener me" aria-label="Follow SC Software on Bluesky"></a>
+  <span class="fw-shine" aria-hidden="true"></span>
+  <span class="fw-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></span>
+  <h2>Bluesky</h2>
+  <p class="fw-handle">@scsoftwarehq.bsky.social</p>
+  <p class="fw-desc">News and a chat with the maker.</p>
+  <div class="fw-foot"><span class="fw-cta">Follow</span><button class="fw-copy" type="button" data-copy="@scsoftwarehq.bsky.social" aria-label="Copy Bluesky handle">Copy handle</button></div>
+</div>
+<div class="fw-card fw-mastodon" style="--app: 99, 100, 255; --i: 5">
+  <a class="fw-link" href="https://mastodon.social/@scsoftwarehq" target="_blank" rel="noopener me" aria-label="Follow SC Software on Mastodon"></a>
+  <span class="fw-shine" aria-hidden="true"></span>
+  <span class="fw-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"/></svg></span>
+  <h2>Mastodon</h2>
+  <p class="fw-handle">@scsoftwarehq@mastodon.social</p>
+  <p class="fw-desc">Updates for the fediverse crowd.</p>
+  <div class="fw-foot"><span class="fw-cta">Follow</span><button class="fw-copy" type="button" data-copy="@scsoftwarehq@mastodon.social" aria-label="Copy Mastodon handle">Copy handle</button></div>
+</div>
+    </div>
+    <div class="fw-why">
+      <div style="--i: 0"><b>Tips that save time</b><p>Little tricks for the apps you already use, in a minute or less.</p></div>
+      <div style="--i: 1"><b>New apps first</b><p>See what we're building before it lands in the stores.</p></div>
+      <div style="--i: 2"><b>A real person</b><p>One small studio. Ask a question and the maker answers.</p></div>
+    </div>
+    <p class="fw-note">Rather email? <a href="mailto:support@scsoftwarehq.com">support@scsoftwarehq.com</a></p>
+  </div>
+</section>
+<script>
+(function(){
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Cards tilt towards the pointer. */
+  if (!still && matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.fw-card').forEach(function(c){
+      c.addEventListener('pointermove', function(e){ var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.setProperty('--ry', (x * 14) + 'deg'); c.style.setProperty('--rx', (-y * 14) + 'deg'); });
+      c.addEventListener('pointerleave', function(){ c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg'); });
+    });
+  }
+  /* Copy a handle (Bluesky and Mastodon apps search by handle). */
+  document.querySelectorAll('.fw-copy').forEach(function(b){
+    b.addEventListener('click', function(){ var t = b.getAttribute('data-copy'), old = b.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = 'Copied!'; b.classList.add('is-done'); }, function(){ b.textContent = t; })
+      .then(function(){ setTimeout(function(){ b.textContent = old; b.classList.remove('is-done'); }, 1800); }); });
+  });
+  /* The three tiles slide in when they scroll into view. */
+  var why = document.querySelector('.fw-why');
+  if (why && 'IntersectionObserver' in window && !still) { new IntersectionObserver(function(es, o){ es.forEach(function(e){ if (e.isIntersecting) { why.classList.add('is-in'); o.disconnect(); } }); }, { threshold: .2 }).observe(why); }
+  else if (why) why.classList.add('is-in');
+})();
+</script>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<canvas class="field" aria-hidden="true"></canvas>
+<script>
+/* Anti-gravity field: small dashes in the four app colours drift slowly, scatter away from the pointer and ease back. */
+(function(){
+  var cv = document.querySelector('.field'), cx = cv.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cols = ['#22c55e','#0ea5e9','#14b8a6','#2563eb','#8b5cf6','#d946ef','#f59e0b','#ea580c'];
+  var dpr = Math.min(devicePixelRatio || 1, 2), W, H, pts = [], mx = -9999, my = -9999, t = 0;
+  function build(){
+    W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    var n = Math.min(260, Math.round(W*H/7000)); pts = [];
+    for (var i=0;i<n;i++){ var hx=Math.random()*W, hy=Math.random()*H;
+      pts.push({hx:hx, hy:hy, x:hx, y:hy, vx:0, vy:0, c:cols[i%cols.length], ph:Math.random()*6.28, len:3+Math.random()*4, a:Math.random()*6.28}); }
+  }
+  function frame(){
+    t += 0.004; cx.clearRect(0,0,W,H);
+    var dark = matchMedia('(prefers-color-scheme: dark)').matches; cx.globalAlpha = dark ? 0.75 : 0.55; cx.lineCap = 'round'; cx.lineWidth = 2;
+    for (var i=0;i<pts.length;i++){ var p = pts[i];
+      var hx = p.hx + Math.sin(t + p.ph)*14, hy = p.hy + Math.cos(t*0.8 + p.ph)*14;      /* slow drift of the resting place */
+      var dx = p.x - mx, dy = p.y - my, d2 = dx*dx + dy*dy, R = 150;
+      if (d2 < R*R){ var d = Math.sqrt(d2) || 1, f = (1 - d/R) * 2.4; p.vx += dx/d*f; p.vy += dy/d*f; }   /* pushed away */
+      p.vx += (hx - p.x) * 0.012; p.vy += (hy - p.y) * 0.012;                              /* eased back home */
+      p.vx *= 0.88; p.vy *= 0.88; p.x += p.vx; p.y += p.vy;
+      var sp = Math.hypot(p.vx, p.vy); if (sp > 0.05) p.a += (Math.atan2(p.vy, p.vx) - p.a) * 0.15;
+      var L = p.len + Math.min(sp*2, 8), ca = Math.cos(p.a), sa = Math.sin(p.a);
+      cx.strokeStyle = p.c; cx.beginPath(); cx.moveTo(p.x - ca*L/2, p.y - sa*L/2); cx.lineTo(p.x + ca*L/2, p.y + sa*L/2); cx.stroke();
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  build(); addEventListener('resize', function(){ build(); if (still) frame(); });
+  /* Mouse or finger: the dashes scatter around it. With no input for a few seconds, an invisible point drifts slowly
+     through the field so phones (and idle screens) still ripple. */
+  var last = -1e9;
+  function at(x, y){ mx = x; my = y; last = performance.now(); }
+  if (!still){
+    addEventListener('pointermove', function(e){ at(e.clientX, e.clientY); }, {passive:true});
+    addEventListener('pointerdown', function(e){ at(e.clientX, e.clientY); }, {passive:true});
+    addEventListener('touchmove', function(e){ var t = e.touches[0]; if (t) at(t.clientX, t.clientY); }, {passive:true});
+    document.addEventListener('pointerleave', function(){ last = -1e9; });
+    (function wander(){
+      if (performance.now() - last > 3000){
+        var k = performance.now() / 9000;
+        mx = W * (0.5 + 0.42 * Math.sin(k * 1.3)); my = H * (0.5 + 0.4 * Math.sin(k * 0.9 + 1.1));
+      }
+      requestAnimationFrame(wander);
+    })();
+  }
+  frame();
+})();
+</script>
