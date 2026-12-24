@@ -94,3 +94,58 @@
   .hq-hero h1 { max-width: 26ch; }
   .hq-hero .lead { max-width: 80ch; }
 }
+
+/* ---- Pop, shared by every page (script in content/field.html) ---- */
+.pop { opacity: 0; translate: 0 26px; scale: .96; }
+.pop.pop-in { opacity: 1; translate: 0 0; scale: 1; transition: opacity .7s ease, translate .75s cubic-bezier(.2,.9,.3,1.25), scale .75s cubic-bezier(.2,.9,.3,1.25); transition-delay: calc(var(--pop-i, 0) * 80ms); }
+.hq .value, .p-feature, .t-app, .policy-card { transition: transform .25s, box-shadow .3s, border-color .3s, background-color .3s; }
+.hq .value:hover, .p-feature:hover, .t-app:hover, .policy-card:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--brand) 60%, var(--line-2)); box-shadow: 0 20px 50px color-mix(in srgb, var(--brand) 22%, transparent); }
+.p-feature, .t-app, .t-step { backdrop-filter: blur(8px); }
+.page-hero h1, .p-hero h1 em { }
+@keyframes hue-run { to { background-position: 200% 0; } }
+
+/* Testers: Android green identity */
+.ts .aurora span:nth-child(1) { background: #3ddc84; }
+.ts .aurora span:nth-child(2) { background: #0ea5e9; }
+.ts .aurora span:nth-child(3) { background: #14b8a6; }
+.ts .page-hero h1 { background: linear-gradient(90deg, #f1f5f9 0 30%, #3ddc84 45%, #22d3ee 60%, #a3e635 75%, #f1f5f9 90%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue-run 9s linear infinite; }
+.ts .page-hero .eyebrow { color: #3ddc84; }
+.ts .t-step { padding: var(--sp-2); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); }
+.ts .t-app img { transition: transform .3s; }
+.ts .t-app:hover img { transform: rotate(-8deg) scale(1.12); }
+.ts .doc a.btn--primary { box-shadow: 0 10px 30px rgba(61, 220, 132, .25); }
+.ts .doc a.btn--primary:hover { box-shadow: 0 14px 40px rgba(61, 220, 132, .45); transform: translateY(-2px); }
+.ts .page-hero, .ts .doc-section { position: relative; }
+.ts .site-foot, .qb .site-foot { background: color-mix(in srgb, var(--bg-2) 82%, transparent); backdrop-filter: blur(6px); }
+
+/* Quibbo: pink, orange and purple identity, faces with their own personalities */
+.qb .aurora span:nth-child(1) { background: #ec4899; }
+.qb .aurora span:nth-child(2) { background: #fb923c; }
+.qb .aurora span:nth-child(3) { background: #8b5cf6; }
+.qb-hero h1 em { font-style: normal; background: linear-gradient(90deg, #ec4899, #fb923c 30%, #facc15 50%, #a855f7 75%, #ec4899); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue-run 8s linear infinite; }
+.qb-hero__shot { position: relative; }
+.qb-hero__shot > img { animation: qb-phone 7s ease-in-out infinite; }
+@keyframes qb-phone { 50% { transform: translateY(-10px) rotate(-1deg); } }
+.qb-orbit { position: absolute; z-index: 2; width: clamp(56px, 6vw, 96px); filter: drop-shadow(0 12px 18px rgba(0,0,0,.45)); animation: qb-float 5s ease-in-out infinite; pointer-events: none; }
+.qb-orbit img { width: 100%; height: auto; border: 0; border-radius: 0; box-shadow: none; }
+.qb-orbit--a { top: 6%; left: calc(50% - 210px); animation-delay: -1s; }
+.qb-orbit--b { top: 42%; right: calc(50% - 215px); animation-delay: -2.4s; animation-duration: 6s; }
+.qb-orbit--c { bottom: 8%; left: calc(50% - 200px); animation-delay: -3.7s; animation-duration: 5.6s; }
+@keyframes qb-float { 50% { transform: translateY(-14px) rotate(8deg); } }
+.qb-faces { list-style: none; padding: 0; margin: var(--sp-3) 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(12px, 2vw, 28px); }
+.qb-face { display: grid; place-items: center; aspect-ratio: 1; border-radius: 28%; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--surface) 70%, #ec4899 8%), transparent 70%); cursor: default; }
+.qb-face img { width: 82%; height: auto; filter: drop-shadow(0 14px 18px rgba(0,0,0,.4)); animation: qb-idle 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.63s); animation-duration: calc(3.2s + var(--i) * 0.21s); transition: transform .3s cubic-bezier(.2,.9,.3,1.6), filter .3s; }
+@keyframes qb-idle { 25% { transform: translateY(-6px) rotate(calc((var(--i) - 6.5) * 1deg)); } 60% { transform: translateY(2px) rotate(calc((6.5 - var(--i)) * .6deg)); } }
+.qb-face:hover img { animation-play-state: paused; transform: translateY(-14px) scale(1.18) rotate(-8deg); filter: drop-shadow(0 22px 26px rgba(236,72,153,.45)); }
+.qb-face:nth-child(3n):hover img { transform: translateY(-14px) scale(1.18) rotate(10deg); }
+.qb-face:nth-child(4n+1):hover img { transform: translateY(-18px) scale(1.2); }
+@media (max-width: 760px) { .qb-faces { grid-template-columns: repeat(4, 1fr); } .qb-orbit { display: none; } }
+@media (max-width: 420px) { .qb-faces { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .pop { opacity: 1; translate: none; scale: none; } .qb-face img, .qb-orbit, .qb-hero__shot > img, .ts .page-hero h1, .qb-hero h1 em { animation: none !important; } }
+/* Testers on wide screens: a wider page with the app list in two columns, so it isn't one long narrow strip. */
+@media (min-width: 1200px) {
+  .ts .doc-single, .ts .doc { max-width: 1180px; }
+  .ts .page-hero .wrap { max-width: 1180px; }
+  .ts .t-apps { grid-template-columns: 1fr 1fr; }
+  .ts .t-app { flex-wrap: nowrap; }
+}

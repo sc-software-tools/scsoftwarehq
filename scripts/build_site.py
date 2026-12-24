@@ -14,6 +14,7 @@ CFG = json.load(open(os.path.join(ROOT, "content", "site.json"), encoding="utf-8
 E = html.escape
 FAMILY = [("home", "https://scsoftwarehq.com/", "SC Software"), ("apps", "https://apps.scsoftwarehq.com/", "Apps"),
           ("games", "https://games.scsoftwarehq.com/", "Games"), ("jira", "https://suite.scsoftwarehq.com/", "Jira apps")]
+FIELD = open(os.path.join(ROOT, "content", "field.html"), encoding="utf-8").read().strip()
 FAMILY_CSS = open(os.path.join(ROOT, "content", "family.css"), encoding="utf-8").read().strip()
 
 # Copied from apps.scsoftwarehq.com (sc-utility-suite-dist, scripts/sc_shell.py OS_DETECT): the one device detector
@@ -76,6 +77,7 @@ def page(p):
              f'<link rel="icon" href="{p["icon"]}favicon-32.png" sizes="32x32" type="image/png">\n'
              f'<link rel="icon" href="{p["icon"]}favicon.ico" sizes="any">\n'
              f'<link rel="apple-touch-icon" href="{p["icon"]}apple-touch-icon.png">')
+    field_attr = f' data-field="{E(p["field"])}"' if p.get("field") else ""
     return f'''<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -100,7 +102,7 @@ def page(p):
 {extra_head}
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "d86223512b7c4da28629d92f74abe2d7"}}'></script>
 </head>
-<body class="{CFG["body_class"]} {p.get("body_class", "")}">
+<body class="{CFG["body_class"]} {p.get("body_class", "")}"{field_attr}>
 {family_bar()}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
@@ -113,6 +115,7 @@ def page(p):
 <main id="main">
 {body}
 </main>
+{FIELD}
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">

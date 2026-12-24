@@ -25,8 +25,8 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
 <meta property="og:url" content="https://scsoftwarehq.com/privacy/">
 <meta property="og:image" content="https://scsoftwarehq.com/apple-touch-icon.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/sc.css?v=9">
-<link rel="stylesheet" href="../assets/site.css?v=9">
+<link rel="stylesheet" href="../assets/sc.css?v=10">
+<link rel="stylesheet" href="../assets/site.css?v=10">
 
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d86223512b7c4da28629d92f74abe2d7"}'></script>
 </head>
@@ -100,6 +100,71 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
   <p>When we change how we handle data, we update this page and the product policy concerned before the change reaches you, and change the date at the top.</p>
 </div></div></section>
 </main>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<canvas class="field" aria-hidden="true"></canvas>
+<script>
+/* Anti-gravity field: small dashes in the four app colours drift slowly, scatter away from the pointer and ease back. */
+(function(){
+  var cv = document.querySelector('.field'), cx = cv.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cols = (document.body.getAttribute('data-field') || '#22c55e,#0ea5e9,#14b8a6,#2563eb,#8b5cf6,#d946ef,#f59e0b,#ea580c').split(',');
+  var dpr = Math.min(devicePixelRatio || 1, 2), W, H, pts = [], mx = -9999, my = -9999, t = 0;
+  function build(){
+    W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    var n = Math.min(260, Math.round(W*H/7000)); pts = [];
+    for (var i=0;i<n;i++){ var hx=Math.random()*W, hy=Math.random()*H;
+      pts.push({hx:hx, hy:hy, x:hx, y:hy, vx:0, vy:0, c:cols[i%cols.length], ph:Math.random()*6.28, len:3+Math.random()*4, a:Math.random()*6.28}); }
+  }
+  function frame(){
+    t += 0.004; cx.clearRect(0,0,W,H);
+    var dark = matchMedia('(prefers-color-scheme: dark)').matches; cx.globalAlpha = dark ? 0.75 : 0.55; cx.lineCap = 'round'; cx.lineWidth = 2;
+    for (var i=0;i<pts.length;i++){ var p = pts[i];
+      var hx = p.hx + Math.sin(t + p.ph)*14, hy = p.hy + Math.cos(t*0.8 + p.ph)*14;      /* slow drift of the resting place */
+      var dx = p.x - mx, dy = p.y - my, d2 = dx*dx + dy*dy, R = 150;
+      if (d2 < R*R){ var d = Math.sqrt(d2) || 1, f = (1 - d/R) * 2.4; p.vx += dx/d*f; p.vy += dy/d*f; }   /* pushed away */
+      p.vx += (hx - p.x) * 0.012; p.vy += (hy - p.y) * 0.012;                              /* eased back home */
+      p.vx *= 0.88; p.vy *= 0.88; p.x += p.vx; p.y += p.vy;
+      var sp = Math.hypot(p.vx, p.vy); if (sp > 0.05) p.a += (Math.atan2(p.vy, p.vx) - p.a) * 0.15;
+      var L = p.len + Math.min(sp*2, 8), ca = Math.cos(p.a), sa = Math.sin(p.a);
+      cx.strokeStyle = p.c; cx.beginPath(); cx.moveTo(p.x - ca*L/2, p.y - sa*L/2); cx.lineTo(p.x + ca*L/2, p.y + sa*L/2); cx.stroke();
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  build(); addEventListener('resize', function(){ build(); if (still) frame(); });
+  /* Mouse or finger: the dashes scatter around it. With no input for a few seconds, an invisible point drifts slowly
+     through the field so phones (and idle screens) still ripple. */
+  var last = -1e9;
+  function at(x, y){ mx = x; my = y; last = performance.now(); }
+  if (!still){
+    addEventListener('pointermove', function(e){ at(e.clientX, e.clientY); }, {passive:true});
+    addEventListener('pointerdown', function(e){ at(e.clientX, e.clientY); }, {passive:true});
+    addEventListener('touchmove', function(e){ var t = e.touches[0]; if (t) at(t.clientX, t.clientY); }, {passive:true});
+    document.addEventListener('pointerleave', function(){ last = -1e9; });
+    (function wander(){
+      if (performance.now() - last > 3000){
+        var k = performance.now() / 9000;
+        mx = W * (0.5 + 0.42 * Math.sin(k * 1.3)); my = H * (0.5 + 0.4 * Math.sin(k * 0.9 + 1.1));
+      }
+      requestAnimationFrame(wander);
+    })();
+  }
+  frame();
+})();
+</script>
+<script>
+/* Pop: cards and blocks rise in, a little staggered, as they scroll into view. Uses the separate translate/scale
+   properties so hover lifts (transform) stay instant. */
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var sel = '.value, .p-feature, .t-app, .t-step, .qb-shots figure, .qb-face, .section-head, .policy-card, .p-steps > li, .qb-hero__shot';
+  var els = [].slice.call(document.querySelectorAll(sel)).filter(function(e){ return !e.closest('.hq-panel, .fw-card, .fw-why') && !e.parentNode.closest('.pop'); });
+  els.forEach(function(e){ var sib = [].slice.call(e.parentNode.children).filter(function(x){ return x.matches(sel); });
+    e.style.setProperty('--pop-i', Math.min(sib.indexOf(e), 10)); e.classList.add('pop'); });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(x){ if (x.isIntersecting){ x.target.classList.add('pop-in'); io.unobserve(x.target); } }); }, { threshold: .1, rootMargin: '0px 0px -4% 0px' });
+  els.forEach(function(e){ io.observe(e); });
+})();
+</script>
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
@@ -109,6 +174,6 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
     <p class="legal-line">&copy; 2026 SC Software. SC Software is a trading name of Martin Wright, United Kingdom.</p>
   </div>
 </footer>
-<script src="../assets/sc.js?v=9"></script>
+<script src="../assets/sc.js?v=10"></script>
 </body>
 </html>

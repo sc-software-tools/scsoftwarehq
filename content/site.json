@@ -2,7 +2,7 @@
  "name": "SC Software",
  "family": "home",
  "url": "https://scsoftwarehq.com/",
- "v": "9",
+ "v": "10",
  "favicon_svg": "favicon.svg",
  "favicon_png": "favicon-32.png",
  "logo": "favicon.svg",
@@ -130,7 +130,8 @@
    "site_root": "../quibbo-site",
    "url": "https://quibbo.scsoftwarehq.com/",
    "icon": "./",
-   "og_image": "https://scsoftwarehq.com/assets/quibbo/icon.png"
+   "og_image": "https://scsoftwarehq.com/assets/quibbo/icon.png",
+   "field": "#ec4899,#f472b6,#fb923c,#facc15,#a855f7,#6366f1,#22d3ee,#34d399"
   },
   {
    "out": "quibbo/index.html",
@@ -162,7 +163,9 @@
    "desc": "Try free Android apps from SC Software before they go public. Join our tester group, then install the apps from the Google Play closed test and keep them for 14 days.",
    "eyebrow": "Testers",
    "h1": "Test our Android apps early",
-   "lead": "Two quick steps and you're in. Thanks for helping us get these apps ready for everyone."
+   "lead": "Two quick steps and you're in. Thanks for helping us get these apps ready for everyone.",
+   "body_class": "ts",
+   "field": "#3ddc84,#22c55e,#14b8a6,#0ea5e9,#2563eb,#a3e635"
   },
   {
    "out": "follow/index.html",

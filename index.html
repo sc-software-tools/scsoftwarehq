@@ -25,8 +25,8 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
 <meta property="og:url" content="https://scsoftwarehq.com/">
 <meta property="og:image" content="https://scsoftwarehq.com/apple-touch-icon.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/sc.css?v=9">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/sc.css?v=10">
+<link rel="stylesheet" href="assets/site.css?v=10">
 <meta name="msvalidate.01" content="373A2DD98340C6C5D9C2436596B910EB">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://scsoftwarehq.com/#org","name":"SC Software","alternateName":["SC Software HQ","SC Software (UK)","SC Software & Games","SC Games"],"url":"https://scsoftwarehq.com/","logo":"https://scsoftwarehq.com/apple-touch-icon.png","email":"support@scsoftwarehq.com","description":"SC Software is an independent software studio in the United Kingdom, run by Martin Wright since 2026. It makes offline apps for Windows, Linux and Android, mobile games, and apps for Jira Cloud. Not connected with SC Software Oy of Finland.","founder":{"@type":"Person","name":"Martin Wright"},"foundingDate":"2026","areaServed":"Worldwide","address":{"@type":"PostalAddress","addressCountry":"GB"},"sameAs":["https://github.com/sc-software-tools","https://www.youtube.com/@SCSoftwareTools","https://www.youtube.com/@SCGamesStudio","https://play.google.com/store/apps/developer?id=SC+Software+%26+Games","https://marketplace.atlassian.com/vendors/143093054","https://scsoftware.gumroad.com","https://apps.scsoftwarehq.com/","https://games.scsoftwarehq.com/","https://docs.scsoftwarehq.com/","https://suite.scsoftwarehq.com/"],"brand":[{"@type":"Brand","name":"SC Utility Suite"},{"@type":"Brand","name":"SC Games"},{"@type":"Brand","name":"SC Engineering Suite"}]},{"@type":"WebSite","@id":"https://scsoftwarehq.com/#site","url":"https://scsoftwarehq.com/","name":"SC Software","publisher":{"@id":"https://scsoftwarehq.com/#org"}}]}</script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d86223512b7c4da28629d92f74abe2d7"}'></script>
@@ -93,6 +93,8 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
     </div>
   </div>
 </section>
+
+</main>
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 <canvas class="field" aria-hidden="true"></canvas>
 <script>
@@ -100,7 +102,7 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
 (function(){
   var cv = document.querySelector('.field'), cx = cv.getContext('2d');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cols = ['#22c55e','#0ea5e9','#14b8a6','#2563eb','#8b5cf6','#d946ef','#f59e0b','#ea580c'];
+  var cols = (document.body.getAttribute('data-field') || '#22c55e,#0ea5e9,#14b8a6,#2563eb,#8b5cf6,#d946ef,#f59e0b,#ea580c').split(',');
   var dpr = Math.min(devicePixelRatio || 1, 2), W, H, pts = [], mx = -9999, my = -9999, t = 0;
   function build(){
     W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
@@ -145,8 +147,19 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
   frame();
 })();
 </script>
-
-</main>
+<script>
+/* Pop: cards and blocks rise in, a little staggered, as they scroll into view. Uses the separate translate/scale
+   properties so hover lifts (transform) stay instant. */
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var sel = '.value, .p-feature, .t-app, .t-step, .qb-shots figure, .qb-face, .section-head, .policy-card, .p-steps > li, .qb-hero__shot';
+  var els = [].slice.call(document.querySelectorAll(sel)).filter(function(e){ return !e.closest('.hq-panel, .fw-card, .fw-why') && !e.parentNode.closest('.pop'); });
+  els.forEach(function(e){ var sib = [].slice.call(e.parentNode.children).filter(function(x){ return x.matches(sel); });
+    e.style.setProperty('--pop-i', Math.min(sib.indexOf(e), 10)); e.classList.add('pop'); });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(x){ if (x.isIntersecting){ x.target.classList.add('pop-in'); io.unobserve(x.target); } }); }, { threshold: .1, rootMargin: '0px 0px -4% 0px' });
+  els.forEach(function(e){ io.observe(e); });
+})();
+</script>
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
@@ -156,6 +169,6 @@ if(o)document.documentElement.setAttribute("data-os",o);})();</script>
     <p class="legal-line">&copy; 2026 SC Software. SC Software is a trading name of Martin Wright, United Kingdom.</p>
   </div>
 </footer>
-<script src="assets/sc.js?v=9"></script>
+<script src="assets/sc.js?v=10"></script>
 </body>
 </html>
