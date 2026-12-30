@@ -1,5 +1,6 @@
 Contact: mailto:security@scsoftwarehq.com
-Expires: 2027-12-31T23:59:00.000Z
+Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
 Canonical: https://scsoftwarehq.com/.well-known/security.txt
-Policy: https://scsoftwarehq.com/privacy/
+Canonical: https://scsoftwarehq.com/security.txt
+Policy: https://docs.scsoftwarehq.com/security/

@@ -64,7 +64,7 @@ def family_bar():
 def page(p):
     if p["kind"] == "redirect":
         to = E(p["to"])
-        return (f'<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="referrer" content="strict-origin-when-cross-origin">\n<title>{E(p["title"])}</title>\n'
+        return (f'<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="referrer" content="strict-origin-when-cross-origin">\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'">\n<title>{E(p["title"])}</title>\n'
                 f'<meta name="robots" content="noindex">\n<link rel="canonical" href="{to}">\n'
                 f'<meta http-equiv="refresh" content="0; url={to}">\n</head>\n<body><p><a href="{to}">{to}</a></p></body>\n</html>\n')
     b = p.get("base", "")
