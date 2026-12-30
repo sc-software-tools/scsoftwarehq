@@ -2,7 +2,7 @@
  "name": "SC Software",
  "family": "home",
  "url": "https://scsoftwarehq.com/",
- "v": "10",
+ "v": "11",
  "favicon_svg": "favicon.svg",
  "favicon_png": "favicon-32.png",
  "logo": "favicon.svg",
@@ -24,6 +24,10 @@
   [
    "Quibbo",
    "https://quibbo.scsoftwarehq.com/"
+  ],
+  [
+   "Novaterra",
+   "https://novaterra.scsoftwarehq.com/"
   ],
   [
    "Follow us",
@@ -53,6 +57,10 @@
     [
      "Quibbo",
      "https://quibbo.scsoftwarehq.com/"
+    ],
+    [
+     "Novaterra",
+     "https://novaterra.scsoftwarehq.com/"
     ]
    ]
   },

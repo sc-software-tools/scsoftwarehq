@@ -149,3 +149,9 @@
   .ts .t-apps { grid-template-columns: 1fr 1fr; }
   .ts .t-app { flex-wrap: nowrap; }
 }
+
+/* Novaterra: a slim panel across the whole width, under the four others */
+.hq-panel--wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: var(--sp-2); padding: 16px var(--sp-2); }
+.hq-panel--wide .hq-logo { width: 52px; } .hq-logo--round { border-radius: 0; box-shadow: none; }
+.hq-panel--wide .hq-go { flex: none; }
+@media (max-width: 960px) { .hq-panel--wide { flex-direction: column; align-items: flex-start; gap: 16px; padding: var(--sp-3) var(--sp-2) var(--sp-2); } .hq-panel--wide .hq-logo { width: clamp(60px, 4vw + 36px, 76px); } }
